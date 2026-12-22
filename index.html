@@ -18,20 +18,60 @@
 <style>
   html,body{margin:0;height:100%;background:#04364f;overflow:hidden;font-family:'Segoe UI',Roboto,Arial,sans-serif}
   iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#eaf5f9}
-  #ld{position:fixed;inset:0;display:grid;place-items:center;background:#eaf5f9;color:#0b5e86;font-size:16px;font-weight:600;text-align:center;z-index:1;transition:opacity .3s}
-  #ld.off{opacity:0;pointer-events:none}
-  .sp{width:42px;height:42px;border:4px solid #0b5e8633;border-top-color:#0e86b0;border-radius:50%;margin:0 auto 14px;animation:r 1s linear infinite}
-  @keyframes r{to{transform:rotate(360deg)}}
+  #ld{position:fixed;inset:0;display:grid;place-items:center;padding:24px;box-sizing:border-box;overflow:hidden;
+    background:radial-gradient(circle at 15% 12%,#ffffffcc 0,#ffffff00 38%),radial-gradient(circle at 88% 90%,#9fd6ea99 0,#9fd6ea00 42%),linear-gradient(160deg,#eaf5f9 0%,#d6edf6 55%,#c2e4f1 100%);
+    color:#04364f;text-align:center;z-index:1;transition:opacity .6s ease,visibility .6s}
+  #ld.off{opacity:0;visibility:hidden;pointer-events:none}
+  .wrap{max-width:560px;width:100%}
+  .logo{width:96px;height:96px;border-radius:24px;box-shadow:0 14px 34px #04364f33,0 2px 6px #04364f22;animation:fl 3.2s ease-in-out infinite,up .7s ease both}
+  .hello{margin:26px 0 6px;display:flex;align-items:center;justify-content:center;gap:10px;color:#0b6f96;font-size:clamp(22px,5vw,30px);font-weight:700;letter-spacing:.2px;animation:up .7s .15s ease both}
+  .hello svg{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .sw{margin:0 0 2px;font-size:clamp(14px,3.6vw,17px);color:#3d6a80;font-weight:500;animation:up .7s .22s ease both}
+  h1{margin:0;font-size:clamp(32px,8.6vw,50px);line-height:1.1;font-weight:800;letter-spacing:1px;animation:up .7s .3s ease both}
+  .desa{margin:10px 0 0;font-size:clamp(14px,3.6vw,17px);line-height:1.5;font-weight:600;color:#0b5e86;animation:up .7s .45s ease both}
+  .tag{margin:6px 0 0;font-size:clamp(12.5px,3.2vw,14.5px);color:#3d6a80;font-weight:400;animation:up .7s .55s ease both}
+  .bar{position:relative;width:min(220px,60vw);height:5px;margin:30px auto 12px;border-radius:99px;background:#0b5e8622;overflow:hidden;animation:up .7s .65s ease both}
+  .bar i{position:absolute;top:0;left:-40%;width:40%;height:100%;border-radius:99px;background:linear-gradient(90deg,#18b4d4,#0b5e86);animation:sl 1.3s ease-in-out infinite}
+  .st{font-size:14.5px;font-weight:600;color:#0b5e86;animation:up .7s .7s ease both}
+  .tgl{margin-top:22px;font-size:12.5px;color:#4f7a8e;font-weight:500;animation:up .7s .8s ease both}
+  @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  @keyframes sl{0%{left:-40%}100%{left:100%}}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-  <div id="ld"><div><div class="sp"></div><span id="msg">Memuat aplikasi…</span></div></div>
+  <div id="ld"><div class="wrap">
+    <img class="logo" src="/icons/icon-192.png" alt="E-ARSIP BPD" width="96" height="96">
+    <div class="hello"><svg id="hi" viewBox="0 0 24 24"></svg><span id="sapa">Selamat Datang</span></div>
+    <p class="sw">Selamat datang di</p>
+    <h1>E-ARSIP BPD</h1>
+    <p class="desa">Badan Permusyawaratan Desa Baleharjo<br>Kec. Sukodono, Kab. Sragen</p>
+    <p class="tag">Arsip dan data BPD, tertata rapi dan mudah ditemukan.</p>
+    <div class="bar"><i></i></div>
+    <div class="st"><span id="msg">Memuat aplikasi…</span></div>
+    <div class="tgl" id="tgl"></div>
+  </div></div>
   <iframe id="app" title="Arsip & Data BPD Desa Baleharjo" allow="clipboard-write; fullscreen"></iframe>
 <script>
   // ⬇️ GANTI dengan URL Web App dari Apps Script (Deploy → Manage deployments), berakhiran /exec
   const GAS_URL = "https://script.google.com/macros/s/AKfycbwOVAgc7AYCqSNnu-2ym-TLplMA_hrWH2nQZaG4KRT3AZAaa3W3u9kpRNf5emeaWK82Fg/exec";
 
   const f = document.getElementById('app'), ld = document.getElementById('ld'), msg = document.getElementById('msg');
+  // ===== Sapaan sesuai waktu (WIB) =====
+  (function () {
+    const now = new Date(), tz = { timeZone: 'Asia/Jakarta' };
+    const h = parseInt(new Intl.DateTimeFormat('en-US', Object.assign({ hour: 'numeric', hourCycle: 'h23' }, tz)).format(now), 10);
+    const sun = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+    const sunset = '<path d="M17 18a5 5 0 0 0-10 0"/><line x1="12" y1="9" x2="12" y2="2"/><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/><line x1="1" y1="18" x2="3" y2="18"/><line x1="21" y1="18" x2="23" y2="18"/><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"/><line x1="23" y1="22" x2="1" y2="22"/><polyline points="16 5 12 9 8 5"/>';
+    const moon = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+    const [txt, ico] = h >= 4 && h < 11 ? ['Selamat Pagi', sun] : h >= 11 && h < 15 ? ['Selamat Siang', sun] : h >= 15 && h < 18 ? ['Selamat Sore', sunset] : ['Selamat Malam', moon];
+    document.getElementById('sapa').textContent = txt;
+    document.getElementById('hi').innerHTML = ico;
+    document.getElementById('tgl').textContent = new Intl.DateTimeFormat('id-ID', Object.assign({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }, tz)).format(now);
+  })();
+
+  const T0 = Date.now(), MIN_TAMPIL = 1700; // sapaan tampil minimal 1,7 detik agar sempat terbaca
   let loaded = false, tries = 0;
   function start() {
     loaded = false;
@@ -40,7 +80,10 @@
     // belum selesai dimuat dalam 15 detik → otomatis muat ulang
     start.t = setTimeout(() => { if (!loaded) { tries++; msg.textContent = 'Memuat ulang…'; start(); } }, 15000);
   }
-  f.addEventListener('load', () => { loaded = true; clearTimeout(start.t); ld.classList.add('off'); });
+  f.addEventListener('load', () => {
+    loaded = true; clearTimeout(start.t);
+    setTimeout(() => ld.classList.add('off'), Math.max(0, MIN_TAMPIL - (Date.now() - T0)));
+  });
   window.addEventListener('online', () => { if (!loaded) { msg.textContent = 'Memuat ulang…'; start(); } });
   start();
   if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(()=>{}));
