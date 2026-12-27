@@ -130,6 +130,12 @@ else if(!window.__b2){var x=document.createElement('pre');x.style.cssText='posit
 .stab button.on{background:var(--sea);border-color:var(--sea);color:#fff}
 @media(max-width:800px){.stab button{flex:1;flex-direction:column;gap:4px;padding:9px 4px;font-size:12px;min-width:0}}
 </style>
+<style>
+#lg .lgh{margin:-20px -20px 16px;padding:20px 18px 18px;border-radius:14px 14px 0 0;background:linear-gradient(135deg,var(--deep),var(--sea) 60%,var(--aqua));color:#fff;text-align:center}
+#lg .lgh img{border-radius:16px;box-shadow:0 8px 20px #0004}#lg .lgh b,#lg .lgh small{display:block}#lg .lgh b{font-size:17px}#lg .lgh small{opacity:.9;margin-top:2px}
+.lgs{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 4px;font-size:22px;font-weight:700}
+.lgt{text-align:center;margin:0 0 4px}.lga{display:flex;gap:8px;margin-top:12px}.lga .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px}
+</style>
 </head><body>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 <div id="ld"></div>
@@ -453,13 +459,15 @@ function eye(b){const i=b.parentNode.querySelector('input'),s=i.type=='password'
 const pwIn=(id,label,ac)=>`<div><label>${label}</label><div class="pw"><input type="password" id="${id}" autocomplete="${ac||'off'}"><button type="button" class="eye" onclick="eye(this)" title="Tampilkan password">${ic('eye')}</button></div></div>`;
 const store={get(){try{return localStorage.getItem('earsip_tok')||''}catch(e){return ''}},set(v){try{v?localStorage.setItem('earsip_tok',v):localStorage.removeItem('earsip_tok')}catch(e){}}};
 function setUser(u,tok){if(!u){try{localStorage.removeItem('earsip_snap')}catch(e){}}USER=u;TOKEN=u?(tok||''):'';store.set(TOKEN);try{u?localStorage.setItem('earsip_usr',JSON.stringify(u)):localStorage.removeItem('earsip_usr')}catch(e){}buildSide();const a=document.getElementById('m_'+page);if(a)a.classList.add('on')}
-function authClick(){closeSheet();USER?mConfirm('Anda yakin ingin logout?',doLogout,'Ya, Logout'):openLogin()}
+const lgKepala=(judul,ket)=>{const g=greet();return`<div class="lgh"><img src="/icons/icon-192.png" alt="" width="64" height="64"><div class="lgs">${ic(g[1])}<span>${g[0]}</span></div><b>${judul}</b><small>${ket}</small></div>`};
+function openLogout(){$('#lg .box').innerHTML=lgKepala('Sampai jumpa, '+esc(USER.u)+'!','Terima kasih sudah merawat arsip BPD hari ini.')+`<p class="lgt">Anda yakin ingin keluar dari aplikasi?</p><div class="lga"><button class="btn alt" id="lo_n" onclick="$('#lg').classList.remove('show')">Tetap di sini</button><button class="btn red" onclick="$('#lg').classList.remove('show');doLogout()">${ic('logout')} Ya, Logout</button></div>`;$('#lg').classList.add('show');setTimeout(()=>$('#lo_n').focus(),50)}
+function authClick(){closeSheet();USER?openLogout():openLogin()}
 const ACK='earsip_accts';
 function accts(){try{return JSON.parse(localStorage.getItem(ACK)||'[]')}catch(e){return[]}}
 function setAccts(a){try{localStorage.setItem(ACK,JSON.stringify(a.slice(0,5)))}catch(e){}}
 let selAcc=null;
 function openLogin(){selAcc=null;const has=accts().length>0;
- $('#lg .box').innerHTML=`<h3 style="margin:0 0 12px;color:var(--sea)">${ic('login')} Login Admin</h3><div style="position:relative"><label>Username</label><input id="lg_u" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="acl" id="lg_l" style="display:none"></div></div>${has?'<div class="hint">Klik kolom username untuk memilih akun yang tersimpan.</div>':''}<div style="margin-top:10px">${pwIn('lg_p','Password','off')}</div><div id="lg_e" class="lgerr"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn alt" onclick="$('#lg').classList.remove('show')">Batal</button><button class="btn" id="lg_b" onclick="doLogin()">Masuk</button></div>`;
+ $('#lg .box').innerHTML=lgKepala('Login Admin E-ARSIP BPD','Silakan masuk untuk mengelola arsip Desa '+esc(SET.desa)+'.')+`<div style="position:relative"><label>Username</label><input id="lg_u" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="acl" id="lg_l" style="display:none"></div></div>${has?'<div class="hint">Klik kolom username untuk memilih akun yang tersimpan.</div>':''}<div style="margin-top:10px">${pwIn('lg_p','Password','off')}</div><div id="lg_e" class="lgerr"></div><div class="lga"><button class="btn alt" onclick="$('#lg').classList.remove('show')">Batal</button><button class="btn" id="lg_b" onclick="doLogin()">${ic('login')} Masuk</button></div>`;
  const u=$('#lg_u'),p=$('#lg_p');
  ['lg_u','lg_p'].forEach(i=>$('#'+i).addEventListener('keydown',e=>{if(e.key=='Enter')doLogin()}));
  u.addEventListener('focus',showAcc);u.addEventListener('click',showAcc);
@@ -478,13 +486,13 @@ async function doLogin(){const u=$('#lg_u').value.trim(),p=$('#lg_p').value;$('#
  const dev=selAcc&&selAcc.u==u?selAcc:null;
  $('#lg_b').disabled=true;busy(1);
  try{const r=dev?await gs('loginDevice',u,dev.rt):await gs('login',u,p);
-  setUser(r.user,r.token);gs('getSettings',r.token).then(s=>{SET=s}).catch(()=>{});if(!r.user.mc)gs('getAll',r.token).then(d=>{if(TOKEN!==r.token)return;cache=Object.assign(d,cache);redraw()}).catch(()=>{});$('#lg').classList.remove('show');toast('Login berhasil. Selamat datang, '+esc(r.user.u));nav(r.user.mc?'set':page);}
+  setUser(r.user,r.token);gs('getSettings',r.token).then(s=>{SET=s}).catch(()=>{});if(!r.user.mc)gs('getAll',r.token).then(d=>{if(TOKEN!==r.token)return;cache=Object.assign(d,cache);redraw()}).catch(()=>{});$('#lg').classList.remove('show');toast(greet()[0]+', <b>'+esc(r.user.u)+'</b>! Login berhasil, selamat bekerja.');nav(r.user.mc?'set':page);}
  catch(e){const m=(e&&e.message)||'Login gagal';$('#lg_e').textContent=m;if(dev){setAccts(accts().filter(x=>x.u!=dev.u));selAcc=null;$('#lg_p').value=''}}
  finally{const b=$('#lg_b');if(b)b.disabled=false;busy(0)}}
 async function saveDev(u){const r=await call('rememberDevice');setAccts(accts().filter(a=>a.u!=u).concat([{u:u,rt:r.rt,t:Date.now()}]));
  if(!accts().some(a=>a.u==u&&a.rt==r.rt)){gs('forgetDevice',r.rt).catch(()=>{});toast('Browser Anda memblokir penyimpanan data situs, jadi akun tidak bisa disimpan di perangkat ini. Aktifkan cookie/penyimpanan situs untuk aplikasi ini lalu coba lagi.',1,9000);return false}
  toast('Akun disimpan di perangkat ini &#10004;');return true}
-async function doLogout(){try{await gs('logout',TOKEN)}catch(e){}setUser(null,'');cache={};NIK_BUKA=false;SET.skFile='';if(typeof closeForm=='function')closeForm();toast('Anda telah logout');nav('dash')}
+async function doLogout(){const nama=esc(USER?USER.u:'');try{await gs('logout',TOKEN)}catch(e){}setUser(null,'');cache={};NIK_BUKA=false;SET.skFile='';if(typeof closeForm=='function')closeForm();toast('Anda telah logout. Sampai jumpa, <b>'+nama+'</b>!');nav('dash')}
 function askPw(title,cb){$('#lg .box').innerHTML=`<h3 style="margin:0 0 12px;color:var(--sea)">${ic('edit')} ${title}</h3>${pwIn('ip_p','Password baru (min. 8 karakter)','new-password')}<div id="lg_e" class="lgerr"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn alt" onclick="$('#lg').classList.remove('show')">Batal</button><button class="btn" id="lg_b">Simpan</button></div>`;
  const go=async()=>{const v=$('#ip_p').value;if(v.length<8)return $('#lg_e').textContent='Password minimal 8 karakter';$('#lg_b').disabled=true;try{await cb(v);$('#lg').classList.remove('show')}catch(e){$('#lg_e').textContent=(e&&e.message)||'Gagal';$('#lg_b').disabled=false}};
  $('#lg_b').onclick=go;$('#ip_p').addEventListener('keydown',e=>{if(e.key=='Enter')go()});$('#lg').classList.add('show');setTimeout(()=>$('#ip_p').focus(),50)}
