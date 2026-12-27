@@ -312,7 +312,7 @@ function field(f,v){const id='f_'+f.key,req=f.required?' <em>*</em>':'',val=esc(
  if(f.type=='file')return`<div><label>${f.label}</label><input type="file" id="${id}" accept="application/pdf,.pdf"></div>`;
  return`<div><label>${f.label}${req}</label><input id="${id}" placeholder="${esc(f.placeholder||'')}" type="${f.type=='number'?'number':f.type=='date'?'date':'text'}" ${f.type=='number'?'min="0" step="any"':''} value="${val}"></div>`}
 function pMod(k){const m=MODS[k];$('#main').innerHTML=`<h2>${m.book.replace('BUKU ','').replace(/\b(\w)(\w*)/g,(a,b,c)=>b+c.toLowerCase()).replace(/\bBpd\b/g,'BPD')}</h2><div class="sub">Klik Tambah Data untuk mengisi, rekap dan cetak PDF resmi ada di bawah.</div>
- <div class="card"><div class="bar">${USER?`<div style="min-width:0"><button class="btn" onclick="openForm('${k}')">${ic('plus')} Tambah Data</button></div>`:''}${USER&&k=='anggota'?`<div style="min-width:0"><button class="btn alt" onclick="openSK()">${ic('clip')} SK &amp; Masa Jabatan</button></div>`:''}${k=='anggota'?`<div style="min-width:0"><button class="btn alt" id="nik_b" onclick="toggleNik()">${nikLabel()}</button></div>`:''}${m.noYear?'':`<div style="min-width:110px"><label>Tahun</label><select id="yr" onchange="draw('${k}')"><option>${today().slice(0,4)}</option></select></div>`}<div class="grow"><label>Cari</label><input id="q" oninput="draw('${k}')" placeholder="Ketik kata kunci…"></div>
+ <div class="card"><div class="bar">${USER?`<div style="min-width:0"><button class="btn" onclick="openForm('${k}')">${ic('plus')} Tambah Data</button></div>`:''}${USER&&k=='surat_keluar'?`<div style="min-width:0"><button class="btn alt" onclick="srBuka()">${ic('edit')} Buat Surat Undangan</button></div>`:''}${USER&&k=='anggota'?`<div style="min-width:0"><button class="btn alt" onclick="openSK()">${ic('clip')} SK &amp; Masa Jabatan</button></div>`:''}${k=='anggota'?`<div style="min-width:0"><button class="btn alt" id="nik_b" onclick="toggleNik()">${nikLabel()}</button></div>`:''}${m.noYear?'':`<div style="min-width:110px"><label>Tahun</label><select id="yr" onchange="draw('${k}')"><option>${today().slice(0,4)}</option></select></div>`}<div class="grow"><label>Cari</label><input id="q" oninput="draw('${k}')" placeholder="Ketik kata kunci…"></div>
  ${k=='keuangan'?`<div style="min-width:140px"><label>Bulan</label><select id="mo" onchange="draw('${k}')"><option value="">Semua Bulan</option>${BLN.map((b,i)=>`<option value="${String(i+1).padStart(2,'0')}">${b}</option>`).join('')}</select></div>`:''}
  <div style="min-width:0"><button class="btn" id="bp" onclick="pdf('${k}')">${ic('pr')} Cetak PDF</button></div></div><div class="tw"><table><thead></thead><tbody><tr><td class="empty">Memuat…</td></tr></tbody><tfoot></tfoot></table></div></div>`;
  if(cache[k])return draw(k); // sudah dimuat di awal
@@ -513,7 +513,7 @@ async function doLogin(){const u=$('#lg_u').value.trim(),p=$('#lg_p').value;$('#
 async function saveDev(u){const r=await call('rememberDevice');setAccts(accts().filter(a=>a.u!=u).concat([{u:u,rt:r.rt,t:Date.now()}]));
  if(!accts().some(a=>a.u==u&&a.rt==r.rt)){gs('forgetDevice',r.rt).catch(()=>{});toast('Browser Anda memblokir penyimpanan data situs, jadi akun tidak bisa disimpan di perangkat ini. Aktifkan cookie/penyimpanan situs untuk aplikasi ini lalu coba lagi.',1,9000);return false}
  toast('Akun disimpan di perangkat ini &#10004;');return true}
-async function doLogout(){const nama=esc(USER?USER.u:'');try{await gs('logout',TOKEN)}catch(e){}setUser(null,'');cache={};NIK_BUKA=false;SET.skFile='';if(typeof closeForm=='function')closeForm();toast('Anda telah logout. Sampai jumpa, <b>'+nama+'</b>!');nav('dash')}
+async function doLogout(){const nama=esc(USER?USER.u:'');try{await gs('logout',TOKEN)}catch(e){}setUser(null,'');cache={};srTutup();try{localStorage.removeItem('earsip_surat')}catch(e){}NIK_BUKA=false;SET.skFile='';if(typeof closeForm=='function')closeForm();toast('Anda telah logout. Sampai jumpa, <b>'+nama+'</b>!');nav('dash')}
 function askPw(title,cb){$('#lg .box').innerHTML=`<h3 style="margin:0 0 12px;color:var(--sea)">${ic('edit')} ${title}</h3>${pwIn('ip_p','Password baru (min. 8 karakter)','new-password')}<div id="lg_e" class="lgerr"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn alt" onclick="$('#lg').classList.remove('show')">Batal</button><button class="btn" id="lg_b">Simpan</button></div>`;
  const go=async()=>{const v=$('#ip_p').value;if(v.length<8)return $('#lg_e').textContent='Password minimal 8 karakter';$('#lg_b').disabled=true;try{await cb(v);$('#lg').classList.remove('show')}catch(e){$('#lg_e').textContent=(e&&e.message)||'Gagal';$('#lg_b').disabled=false}};
  $('#lg_b').onclick=go;$('#ip_p').addEventListener('keydown',e=>{if(e.key=='Enter')go()});$('#lg').classList.add('show');setTimeout(()=>$('#ip_p').focus(),50)}
@@ -569,4 +569,60 @@ async function init(){
   saveSnap();loadAll()}
  catch(e){clearTimeout(hint);if(snap){toast('Gagal memperbarui data. Menampilkan data terakhir.',1);return}$('#main').innerHTML=`<div class="card"><h3>Gagal memuat data</h3><p style="color:#b83232">${esc((e&&e.message)||e)}</p><p class="sub">Periksa Code.gs dan index.html sudah versi terbaru, jalankan fungsi <b>setup</b> sekali di editor Apps Script untuk memberi izin, lalu buat deployment <b>New version</b>.</p><button class="btn" onclick="location.reload()">Coba lagi</button></div>`}}
 init();
-</script></body></html>
+</script><style>
+#sr{display:none;position:fixed;inset:0;z-index:45;background:var(--bg);flex-direction:column}#sr.show{display:flex}
+#sr .hd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--deep);color:#fff;padding:10px 14px}#sr .hd b{margin-right:auto}
+#sr .isi{flex:1;display:grid;grid-template-columns:minmax(300px,420px) 1fr;min-height:0}
+#sr .frm{overflow:auto;padding:14px;background:var(--card)}#sr .frm label{display:block;margin-top:10px}#sr .frm input,#sr .frm select,#sr .frm textarea{width:100%}
+#sr .pra{overflow:auto;padding:14px;background:#8a9aa3}#sr .kertas{margin:0 auto;overflow:hidden;box-shadow:0 6px 24px #0006;background:#fff}#sr iframe{border:0;display:block;transform-origin:0 0;background:#fff}
+@media(max-width:800px){#sr{overflow:auto}#sr .isi{display:block;flex:none}#sr .frm,#sr .pra{overflow:visible}}
+</style>
+<script>
+const SR_JENIS={
+ pemdes:['Musyawarah BPD dan Pemdes',{sifat:'Penting',perihal:'Musyawarah BPD dan Pemdes',kepada:'Kepala Desa Baleharjo\nPerangkat Desa\nAnggota BPD',pembuka:'Berdasarkan surat Pemerintah Desa Baleharjo nomor : .......... tanggal .......... tentang Penyampaian Rancangan Peraturan Desa tentang .........., maka dengan ini mengharap kehadiran Bapak/Ibu/Sdr/i pada :',acara:'Pembahasan dan penyepakatan Rancangan Peraturan Desa tentang ..........'}],
+ musdes:['Musyawarah Desa',{sifat:'Penting',perihal:'Undangan Musyawarah Desa',kepada:'Kepala Desa Baleharjo\nPerangkat Desa\nAnggota BPD\nKetua RW dan RT\nLembaga Kemasyarakatan Desa\nTokoh Masyarakat dan Perwakilan Perempuan',pembuka:'Dalam rangka menyepakati hal yang bersifat strategis di Desa Baleharjo, Badan Permusyawaratan Desa akan menyelenggarakan Musyawarah Desa. Sehubungan dengan hal tersebut, kami mengharap kehadiran Bapak/Ibu/Sdr/i pada :',acara:'Musyawarah Desa tentang ..........'}],
+ internal:['Rapat Internal BPD',{sifat:'Biasa',perihal:'Undangan Rapat BPD',kepada:'Seluruh Anggota BPD Desa Baleharjo',pembuka:'Dengan hormat, sehubungan dengan pelaksanaan tugas dan fungsi BPD, kami mengharap kehadiran Bapak/Ibu pada :',acara:'Rapat internal BPD membahas ..........'}],
+ aspirasi:['Penjaringan Aspirasi',{sifat:'Biasa',perihal:'Undangan Penjaringan Aspirasi Masyarakat',kepada:'Ketua RW dan RT\nTokoh Masyarakat\nWarga Kebayanan ..........',pembuka:'Dalam rangka menggali dan menampung aspirasi masyarakat, kami mengharap kehadiran Bapak/Ibu/Sdr/i pada :',acara:'Penjaringan aspirasi masyarakat'}],
+ bebas:['Undangan Lainnya',{sifat:'Biasa',perihal:'Undangan',kepada:'',pembuka:'Dengan hormat, kami mengharap kehadiran Bapak/Ibu/Sdr/i pada :',acara:''}]};
+const SR_F=[['nomor','Nomor Surat'],['tgl','Tanggal Surat','date'],['sifat','Sifat'],['lamp','Lampiran'],['perihal','Perihal'],['kepada','Kepada Yth. (satu baris satu penerima)','area'],['di','Di'],['pembuka','Paragraf pembuka','area'],['tglAcara','Tanggal Acara','date'],['pukul','Pukul'],['tempat','Tempat'],['acara','Acara','area'],['penutup','Penutup','area'],['jabatan','Jabatan penanda tangan'],['nama','Nama penanda tangan'],['tembusan','Tembusan (opsional, satu baris satu)','area']];
+let SR={},SR_T=0;
+const srTgl=(t,hari)=>t?new Date(t+'T00:00:00').toLocaleDateString('id-ID',Object.assign({day:'numeric',month:'long',year:'numeric'},hari?{weekday:'long'}:{})):'..........';
+function srNomor(){const t=today(),n=(cache.surat_keluar||[]).filter(r=>String(r.tglAgenda).startsWith(t.slice(0,4))).length+1;return String(n).padStart(2,'0')+'/BPD-BLHRJO/'+['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'][+t.slice(5,7)-1]+'/'+t.slice(0,4)}
+function srBaru(j){return Object.assign({jenis:j,nomor:srNomor(),tgl:today(),lamp:'-',di:SET.desa,tglAcara:'',pukul:'09.00 WIB - Selesai',tempat:'Balai Desa '+SET.desa,penutup:'Demikian surat undangan ini disampaikan, atas kehadirannya kami ucapkan terima kasih.',jabatan:'Ketua BPD '+SET.desa,nama:SET.namaKetua||'',tembusan:'',kertas:'210x330'},SR_JENIS[j][1])}
+function srIsi(){const d=SR,baris=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean),li=t=>{const L=baris(t);return L.length>1?'<ol>'+L.map(x=>`<li>${esc(x)}</li>`).join('')+'</ol>':`<div style="padding-left:6mm">${esc(L[0]||'..........')}</div>`};
+ const tr=(a,b,tebal)=>`<tr><td class="l">${a}</td><td class="t">:</td><td>${tebal?'<b>'+esc(b)+'</b>':esc(b)}</td></tr>`;
+ return`<div class="kop"><b>BADAN PERMUSYAWARATAN DESA<br>DESA ${esc(String(SET.desa).toUpperCase())}<br>KECAMATAN ${esc(String(SET.kecamatan).toUpperCase())} KABUPATEN ${esc(String(SET.kabupaten).toUpperCase())}</b>${SET.alamat?`<small>${esc(SET.alamat)}${SET.kodePos?' Kode Pos '+esc(SET.kodePos):''}</small>`:''}</div>
+ <div class="atas"><table>${tr('Nomor',d.nomor)}${tr('Sifat',d.sifat)}${tr('Lamp.',d.lamp)}${tr('Perihal',d.perihal,1)}</table><div>${esc(SET.tempatTtd||SET.desa)}, ${srTgl(d.tgl)}</div></div>
+ <div class="yth">Kepada Yth.${li(d.kepada)}<div style="padding-left:10mm">Di ${esc(d.di)}</div></div>
+ <p>${esc(d.pembuka)}</p><table class="acr">${tr('Hari, tanggal',srTgl(d.tglAcara,1))}${tr('Pukul',d.pukul)}${tr('Tempat',d.tempat)}${tr('Acara',d.acara)}</table>
+ <p>${esc(d.penutup)}</p><div class="ttd">${esc(d.jabatan)}<div class="ruang"></div><b><u>${esc(d.nama||'(..............................)')}</u></b></div>
+ ${baris(d.tembusan).length?`<div class="tem">Tembusan :<ol>${baris(d.tembusan).map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`:''}`}
+function srHtml(){const[w,h]=SR.kertas.split('x');return`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc((SR.perihal+' '+SR.nomor).replace(/\//g,'-'))}</title><style>
+@page{size:${w}mm ${h}mm;margin:0}*{box-sizing:border-box}body{margin:0;width:${w}mm;min-height:${h}mm;padding:15mm 20mm 20mm 25mm;font:12pt/1.4 'Times New Roman',serif;color:#000;background:#fff}
+.kop{text-align:center;border-bottom:3px double #000;padding-bottom:6px;margin-bottom:14px;font-size:14pt;line-height:1.3}.kop small{display:block;font-size:10pt}
+table{border-collapse:collapse}td{vertical-align:top;padding:0}td.t{padding:0 2mm}td.l{white-space:nowrap}.atas{display:flex;justify-content:space-between;gap:10mm}.atas>div{white-space:nowrap}
+.yth{margin-top:14px}ol{margin:0;padding-left:12mm}p{text-align:justify;text-indent:12mm;white-space:pre-line}.acr{margin-left:12mm}.acr td{padding-bottom:4px}.acr td.l{width:32mm}
+.ttd{width:70mm;margin:28px 0 0 auto;text-align:center;break-inside:avoid}.ruang{height:28mm}.tem{margin-top:10px;font-size:11pt}
+</style></head><body></body></html>`}
+function srGambar(){const f=$('#sr_f'),dok=f.contentDocument;if(!dok||!dok.body)return;dok.body.innerHTML=srIsi();srUkur()}
+function srUkur(){const f=$('#sr_f'),dok=f&&f.contentDocument;if(!dok||!dok.body)return;const[w,h]=SR.kertas.split('x').map(x=>x*96/25.4),sk=Math.min(1,($('#sr .pra').clientWidth-28)/w),t=Math.max(h,dok.body.scrollHeight);
+ f.style.width=w+'px';f.style.height=t+'px';f.style.transform=`scale(${sk})`;const k=$('#sr .kertas');k.style.width=w*sk+'px';k.style.height=t*sk+'px'}
+addEventListener('resize',()=>{if($('#sr').classList.contains('show'))srUkur()});
+function srMuat(){const f=$('#sr_f');f.onload=srGambar;f.srcdoc=srHtml()}
+function srSimpanDraf(){try{localStorage.setItem('earsip_surat',JSON.stringify(SR))}catch(e){}}
+function srUbah(k,v){SR[k]=v;srSimpanDraf();if(k=='kertas')return srMuat();clearTimeout(SR_T);SR_T=setTimeout(srGambar,150)}
+function srForm(){$('#sr .frm').innerHTML=`<label>Jenis surat</label><select onchange="srGanti(this.value)">${Object.keys(SR_JENIS).map(j=>`<option value="${j}"${j==SR.jenis?' selected':''}>${SR_JENIS[j][0]}</option>`).join('')}</select>
+ <label>Ukuran kertas</label><select onchange="srUbah('kertas',this.value)">${[['210x330','F4 / Folio'],['210x297','A4']].map(([v,n])=>`<option value="${v}"${v==SR.kertas?' selected':''}>${n}</option>`).join('')}</select>
+ ${SR_F.map(([k,l,t])=>`<label>${l}</label>${t=='area'?`<textarea rows="3" oninput="srUbah('${k}',this.value)">${esc(SR[k])}</textarea>`:`<input type="${t||'text'}" value="${esc(SR[k])}" oninput="srUbah('${k}',this.value)">`}`).join('')}`}
+function srGanti(j){const lama=SR;SR=srBaru(j);['nomor','tgl','tglAcara','pukul','tempat','kertas','nama','jabatan'].forEach(k=>SR[k]=lama[k]);srSimpanDraf();srForm();srGambar()}
+function srBuka(){if(!USER)return toast('Login diperlukan',1);let d=null;try{d=JSON.parse(localStorage.getItem('earsip_surat')||'null')}catch(e){}SR=d&&SR_JENIS[d.jenis]?d:srBaru('pemdes');$('#sr').classList.add('show');srForm();srMuat()}
+function srTutup(){$('#sr').classList.remove('show')}
+function srKosongkan(){mConfirm('Kosongkan isian dan mulai surat baru?',()=>{SR=srBaru(SR.jenis);srSimpanDraf();srForm();srMuat()},'Surat Baru',{cls:''})}
+function srCetak(){clearTimeout(SR_T);srGambar();const w=$('#sr_f').contentWindow;w.focus();w.print()}
+async function srAgenda(){const d=SR;if(!d.nomor.trim()||!d.perihal.trim()||!d.kepada.trim())return toast('Nomor, perihal, dan penerima wajib diisi',1);
+ if((cache.surat_keluar||[]).some(r=>String(r.nomor).trim()==d.nomor.trim()))return toast('Nomor surat ini sudah ada di agenda',1);
+ const h=await call('saveRecord','surat_keluar',{id:null,files:{},tglAgenda:today(),nomor:d.nomor.trim(),tglSurat:d.tgl,perihal:d.perihal+(d.acara?' - '+d.acara:''),tujuan:d.kepada.split('\n').filter(x=>x.trim()).join(', '),keterangan:'Dibuat dari template'});
+ cache.surat_keluar=h.rows||await call('listRecords','surat_keluar');DASH_T=0;if(page=='surat_keluar')draw('surat_keluar');toast('Surat tercatat di Agenda Surat Keluar ✔')}
+</script>
+<div id="sr" role="dialog" aria-label="Buat Surat"><div class="hd"><b>Buat Surat Undangan</b><button class="btn alt" onclick="srKosongkan()">Surat Baru</button><button class="btn alt" onclick="srAgenda()">Simpan ke Agenda</button><button class="btn" onclick="srCetak()">Cetak / PDF</button><button class="btn alt" onclick="srTutup()">Tutup</button></div><div class="isi"><div class="frm"></div><div class="pra"><div class="kertas"><iframe id="sr_f" title="Pratinjau surat"></iframe></div></div></div></div>
+</body></html>
