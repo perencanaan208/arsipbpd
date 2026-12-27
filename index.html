@@ -136,6 +136,20 @@ else if(!window.__b2){var x=document.createElement('pre');x.style.cssText='posit
 .lgs{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 4px;font-size:22px;font-weight:700}
 .lgt{text-align:center;margin:0 0 4px}.lga{display:flex;gap:8px;margin-top:12px}.lga .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px}
 </style>
+<style>
+.djalan{overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 0;margin-bottom:14px;color:var(--sea);font-weight:600;white-space:nowrap}
+.djalan>div{display:inline-flex;animation:jalan 32s linear infinite}.djalan:hover>div{animation-play-state:paused}
+.djalan span{padding:0 22px}.djalan span:before{content:'\25C6';color:var(--aqua);margin-right:10px;font-size:10px}
+@keyframes jalan{to{transform:translateX(-50%)}}
+#main.masuk>:not(h2):not(.sub),#main.masuk .dquick button{animation:naik .5s ease both}
+#main.masuk .dquick button:nth-child(2){animation-delay:.08s}#main.masuk .dquick button:nth-child(3){animation-delay:.16s}#main.masuk .dquick button:nth-child(4){animation-delay:.24s}
+#main.masuk>.dcols{animation-delay:.2s}#main.masuk>.card{animation-delay:.3s}
+@keyframes naik{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.dquick button{transition:transform .2s,box-shadow .2s}.dquick button:hover{transform:translateY(-4px);box-shadow:0 8px 18px #04364f44}
+.greet .gi svg{animation:putar 14s linear infinite}@keyframes putar{to{transform:rotate(360deg)}}
+.dbar i{animation:isi 1.4s ease both}@keyframes isi{from{width:0}}
+@media(prefers-reduced-motion:reduce){.djalan{white-space:normal}.djalan>div{flex-wrap:wrap;animation:none}.djalan span[aria-hidden]{display:none}#main.masuk>*,#main.masuk .dquick button,.greet .gi svg,.dbar i{animation:none!important}}
+</style>
 </head><body>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 <div id="ld"></div>
@@ -272,13 +286,21 @@ function dGrafik(y){if(!cache.keuangan)return'';const m=BLN.map(()=>[0,0]);
  cache.keuangan.forEach(r=>{const t=String(r.tanggal);if(t.slice(0,4)==y){const b=m[+t.slice(5,7)-1];if(b){b[0]+=+r.penerimaan||0;b[1]+=+r.pengeluaran||0}}});
  const max=Math.max(1,...m.flat());
  return`<div class="dchart">${m.map((v,i)=>`<div title="${BLN[i]}: masuk Rp ${fn(v[0])}, keluar Rp ${fn(v[1])}"><p><i style="height:${v[0]/max*100}%"></i><i class="k" style="height:${v[1]/max*100}%"></i></p><small>${BLN[i].slice(0,3)}</small></div>`).join('')}</div><small><span class="dleg"></span> Penerimaan &nbsp; <span class="dleg k"></span> Pengeluaran</small>`}
+// Teks berjalan: info singkat yang mengikuti data terbaru
+function dJalan(d){const g=greet(),a=USER&&terbaru('kegiatan','tanggal')[0],info=[g[0]+(USER?', '+USER.u:'')+'!','Selamat datang di E-ARSIP BPD Desa '+SET.desa];
+ if(d.counts.anggota)info.push('Anggota BPD: '+d.counts.anggota+' orang');
+ if(SET.namaKetua)info.push('Ketua BPD: '+SET.namaKetua);
+ if(a)info.push('Agenda terbaru: '+a.jenis+' ('+fd(a.tanggal)+')');
+ info.push('Arsip tertata rapi, mudah ditemukan');
+ const t=info.map(x=>`<span>${esc(x)}</span>`).join('');return`<div class="djalan"><div>${t}${t.replace(/<span>/g,'<span aria-hidden="true">')}</div></div>`}
 function renderDash(d,loading){const sub=`Ringkasan arsip dan data BPD Desa ${esc(SET.desa)}, Kec. ${esc(SET.kecamatan)}, Kab. ${esc(SET.kabupaten)}`,v=x=>loading?'&hellip;':fn(x);
  const cepat=USER?`<div class="dquick">${['surat_masuk','surat_keluar','rapat','tamu'].filter(k=>MODS[k]).map(k=>`<button onclick="buka('${k}')">${ic(k)}<span>${k=='rapat'?'Daftar Hadir':esc(MODS[k].title)}</span></button>`).join('')}</div>`:'';
- $('#main').innerHTML=`<h2>Beranda ${d.year}</h2><div class="sub">${sub}</div>${USER?greetHtml():''}${cepat}
+ $('#main').innerHTML=`<h2>Beranda ${d.year}</h2><div class="sub">${sub}</div>${dJalan(d)}${USER?greetHtml():''}${cepat}
  <div class="dcols">${USER?dPerlu():''}${dMasa()}</div>
  ${USER?`<div class="dcols">${dTerbaru()}</div>`:''}
  <div class="card"><h3>${ic('keuangan')} Keuangan Tahun ${d.year}</h3><div class="fin"><div>Total Penerimaan<b>Rp ${v(d.keuangan.in)}</b></div><div>Total Pengeluaran<b>Rp ${v(d.keuangan.out)}</b></div><div>Saldo<b>Rp ${v(d.keuangan.in-d.keuangan.out)}</b></div></div>${USER?dGrafik(d.year):''}</div>`}
 async function pDash(){
+ const mn=$('#main');mn.classList.add('masuk');clearTimeout(pDash.t);pDash.t=setTimeout(()=>mn.classList.remove('masuk'),1400); // animasi masuk hanya saat membuka Beranda
  renderDash(DASH||{year:today().slice(0,4),counts:{},keuangan:{in:0,out:0}},!DASH);
  if(!READY||(DASH&&Date.now()-DASH_T<20000))return;   // data awal ikut dibawa getInit; tidak perlu diminta ulang segera
  try{const d=await gs('getDashboard');DASH=d;DASH_T=Date.now();if(page=='dash')renderDash(d)}catch(e){}}
