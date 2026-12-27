@@ -109,58 +109,8 @@ tfoot td{font-weight:700;background:#eaf5f9}a{color:var(--sea2)}
 setTimeout(function(){var st='blok 1 (inti): '+(window.__b1?'OK':'GAGAL')+' | blok 2 (rapat): '+(window.__b2?'OK':'GAGAL')+' | blok 3 (mulai): '+(window.__b3?'OK':'GAGAL'),er=window.__errs.length?window.__errs.join('\n'):'(tidak ada pesan error dari browser)';
 if(!window.__b1||!window.__b3){var m=document.getElementById('main');if(m){var d=document.createElement('div');d.style.cssText='padding:24px;color:#b83232;line-height:1.6';d.innerHTML='<b>Skrip aplikasi tidak termuat.</b><br>Rincian (kirimkan ke pembuat aplikasi):<pre id="__e" style="white-space:pre-wrap;background:#fff;padding:10px;border:1px solid #e5b4b4"></pre>';m.innerHTML='';m.appendChild(d);document.getElementById('__e').textContent=st+'\n'+er}}
 else if(!window.__b2){var x=document.createElement('pre');x.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#fff4f4;color:#b83232;border:1px solid #e5b4b4;padding:8px;white-space:pre-wrap;font-size:12px';x.textContent='Modul Daftar Hadir & Notulen gagal dimuat.\n'+st+'\n'+er;document.body.appendChild(x)}},4000)</script>
-<style>
-  #splash{position:fixed;inset:0;display:grid;place-items:center;padding:24px;box-sizing:border-box;overflow:hidden;
-    background:radial-gradient(circle at 15% 12%,#ffffffcc 0,#ffffff00 38%),radial-gradient(circle at 88% 90%,#9fd6ea99 0,#9fd6ea00 42%),linear-gradient(160deg,#eaf5f9 0%,#d6edf6 55%,#c2e4f1 100%);
-    color:#04364f;text-align:center;z-index:9999;transition:opacity .6s ease,visibility .6s}
-  #splash.off{opacity:0;visibility:hidden;pointer-events:none}
-  .sp-wrap{max-width:560px;width:100%}
-  .sp-logo{width:96px;height:96px;border-radius:24px;box-shadow:0 14px 34px #04364f33,0 2px 6px #04364f22;animation:sp-fl 3.2s ease-in-out infinite,sp-up .7s ease both}
-  .sp-hello{margin:26px 0 6px;display:flex;align-items:center;justify-content:center;gap:10px;color:#0b6f96;font-size:clamp(22px,5vw,30px);font-weight:700;letter-spacing:.2px;animation:sp-up .7s .15s ease both}
-  .sp-hello svg{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-  .sp-sw{margin:0 0 2px;font-size:clamp(14px,3.6vw,17px);color:#3d6a80;font-weight:500;animation:sp-up .7s .22s ease both}
-  h1{margin:0;font-size:clamp(32px,8.6vw,50px);line-height:1.1;font-weight:800;letter-spacing:1px;animation:sp-up .7s .3s ease both}
-  .sp-desa{margin:10px 0 0;font-size:clamp(14px,3.6vw,17px);line-height:1.5;font-weight:600;color:#0b5e86;animation:sp-up .7s .45s ease both}
-  .sp-tag{margin:6px 0 0;font-size:clamp(12.5px,3.2vw,14.5px);color:#3d6a80;font-weight:400;animation:sp-up .7s .55s ease both}
-  .sp-bar{position:relative;width:min(220px,60vw);height:5px;margin:30px auto 12px;border-radius:99px;background:#0b5e8622;overflow:hidden;animation:sp-up .7s .65s ease both}
-  .sp-bar i{position:absolute;top:0;left:-40%;width:40%;height:100%;border-radius:99px;background:linear-gradient(90deg,#18b4d4,#0b5e86);animation:sp-sl 1.3s ease-in-out infinite}
-  .sp-st{font-size:14.5px;font-weight:600;color:#0b5e86;animation:sp-up .7s .7s ease both}
-  .sp-tgl{margin-top:22px;font-size:12.5px;color:#4f7a8e;font-weight:500;animation:sp-up .7s .8s ease both}
-  @keyframes sp-up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-  @keyframes sp-fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-  @keyframes sp-sl{0%{left:-40%}100%{left:100%}}
-    @media(prefers-reduced-motion:reduce){#splash,#splash *{animation:none!important;transition:none!important}}
-</style>
 </head><body>
-  <div id="splash"><div class="sp-wrap">
-    <img class="sp-logo" src="/icons/icon-192.png" alt="E-ARSIP BPD" width="96" height="96">
-    <div class="sp-hello"><svg id="hi" viewBox="0 0 24 24"></svg><span id="sapa">Selamat Datang</span></div>
-    <p class="sp-sw">Selamat datang di</p>
-    <h1>E-ARSIP BPD</h1>
-    <p class="sp-desa">Badan Permusyawaratan Desa Baleharjo<br>Kec. Sukodono, Kab. Sragen</p>
-    <p class="sp-tag">Arsip dan data BPD, tertata rapi dan mudah ditemukan.</p>
-    <div class="sp-bar"><i></i></div>
-    <div class="sp-st"><span id="msg">Memuat aplikasi…</span></div>
-    <div class="sp-tgl" id="tgl"></div>
-  </div></div>
-<script>
-  (function () {
-    const now = new Date(), tz = { timeZone: 'Asia/Jakarta' };
-    const h = parseInt(new Intl.DateTimeFormat('en-US', Object.assign({ hour: 'numeric', hourCycle: 'h23' }, tz)).format(now), 10);
-    const sun = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
-    const sunset = '<path d="M17 18a5 5 0 0 0-10 0"/><line x1="12" y1="9" x2="12" y2="2"/><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/><line x1="1" y1="18" x2="3" y2="18"/><line x1="21" y1="18" x2="23" y2="18"/><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"/><line x1="23" y1="22" x2="1" y2="22"/><polyline points="16 5 12 9 8 5"/>';
-    const moon = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
-    const [txt, ico] = h >= 4 && h < 11 ? ['Selamat Pagi', sun] : h >= 11 && h < 15 ? ['Selamat Siang', sun] : h >= 15 && h < 18 ? ['Selamat Sore', sunset] : ['Selamat Malam', moon];
-    document.getElementById('sapa').textContent = txt;
-    document.getElementById('hi').innerHTML = ico;
-    document.getElementById('tgl').textContent = new Intl.DateTimeFormat('id-ID', Object.assign({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }, tz)).format(now);
-  })();
-
-const T0=Date.now();
-window.hideSplash=()=>setTimeout(()=>{const s=document.getElementById('splash');if(s)s.classList.add('off')},Math.max(0,900-(Date.now()-T0)));
-setTimeout(window.hideSplash,15000);
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
-</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 <div id="ld"></div>
 <header id="top"><button id="burger" onclick="toggleSide()" title="Menu"></button><div class="ttl"><h1>E-ARSIP BPD</h1><small>Desa Baleharjo</small></div><div id="clock"><b id="cd"></b><span id="ct"></span></div><button id="tauth" class="in" onclick="authClick()"></button></header>
 <nav id="side"></nav><div id="bd" onclick="toggleSide()"></div>
@@ -433,7 +383,7 @@ window.__b3=1;
 function eye(b){const i=b.parentNode.querySelector('input'),s=i.type=='password';i.type=s?'text':'password';b.innerHTML=ic(s?'eyeoff':'eye');b.title=s?'Sembunyikan password':'Tampilkan password'}
 const pwIn=(id,label,ac)=>`<div><label>${label}</label><div class="pw"><input type="password" id="${id}" autocomplete="${ac||'off'}"><button type="button" class="eye" onclick="eye(this)" title="Tampilkan password">${ic('eye')}</button></div></div>`;
 const store={get(){try{return localStorage.getItem('earsip_tok')||''}catch(e){return ''}},set(v){try{v?localStorage.setItem('earsip_tok',v):localStorage.removeItem('earsip_tok')}catch(e){}}};
-function setUser(u,tok){USER=u;TOKEN=u?(tok||''):'';store.set(TOKEN);try{u?localStorage.setItem('earsip_usr',JSON.stringify(u)):localStorage.removeItem('earsip_usr')}catch(e){}buildSide();const a=document.getElementById('m_'+page);if(a)a.classList.add('on')}
+function setUser(u,tok){if(!u){try{localStorage.removeItem('earsip_snap')}catch(e){}}USER=u;TOKEN=u?(tok||''):'';store.set(TOKEN);try{u?localStorage.setItem('earsip_usr',JSON.stringify(u)):localStorage.removeItem('earsip_usr')}catch(e){}buildSide();const a=document.getElementById('m_'+page);if(a)a.classList.add('on')}
 function authClick(){closeSheet();USER?mConfirm('Anda yakin ingin logout?',doLogout,'Ya, Logout'):openLogin()}
 const ACK='earsip_accts';
 function accts(){try{return JSON.parse(localStorage.getItem(ACK)||'[]')}catch(e){return[]}}
@@ -499,14 +449,23 @@ function delAdm(u){mConfirm('Hapus admin "'+u+'"?',async()=>{await call('deleteA
 function resetAdm(u){askPw('Reset password: '+esc(u),async v=>{await call('resetAdminPassword',u,v);toast('Password direset. Admin wajib menggantinya saat login.');loadAdmins()})}
 async function saveSet(){const o={};SF.forEach(([k])=>o[k]=$('#s_'+k).value);await call('saveSettings',o);SET=Object.assign(SET,o);toast('Pengaturan tersimpan &#10004;')}
 
+// Salinan data terakhir di perangkat: aplikasi langsung bisa dipakai, lalu diperbarui di belakang layar.
+const SNAP='earsip_snap';
+function saveSnap(){if(!READY)return;try{localStorage.setItem(SNAP,JSON.stringify({u:USER?USER.u:'',M:MODS,S:SET,D:DASH,C:USER?cache:{}}))}catch(e){}}
+function loadSnap(){try{const x=JSON.parse(localStorage.getItem(SNAP)||'null');if(!x||x.u!==(USER?USER.u:''))return false;MODS=x.M;SET=x.S;DASH=x.D;cache=x.C||{};READY=true;return true}catch(e){return false}}
+addEventListener('pagehide',saveSnap);
+function redraw(){if(page=='dash'){if(DASH)renderDash(DASH)}else if(MODS[page]&&cache[page])draw(page)}
+async function loadAll(){if(!USER||USER.mc)return;const tok=TOKEN,lama=Object.assign({},cache);
+ try{const d=await gs('getAll',tok);if(TOKEN!==tok)return;Object.keys(d).forEach(k=>{if(cache[k]===lama[k])cache[k]=d[k]});if(MODS[page])redraw();saveSnap()}catch(e){}}
 async function init(){
  TOKEN=store.get();try{USER=TOKEN?JSON.parse(localStorage.getItem('earsip_usr')||'null'):null}catch(e){USER=null}
- buildSide();nav('dash');                                  // sidebar & kerangka dashboard tampil seketika
- const hint=setTimeout(()=>{const n=document.querySelector('#main .sub');if(n)n.insertAdjacentHTML('afterend','<div class="empty"><small>Masih memuat&hellip; Jika terlalu lama, pastikan <b>Code.gs</b> dan <b>index.html</b> sudah versi terbaru dan deployment dibuat dengan <b>New version</b>.</small></div>')},12000);
+ const snap=loadSnap();buildSide();nav('dash');            // tampil seketika
+ const hint=snap?0:setTimeout(()=>{const n=document.querySelector('#main .sub');if(n)n.insertAdjacentHTML('afterend','<div class="empty"><small>Masih memuat&hellip; Jika terlalu lama, pastikan <b>Code.gs</b> dan <b>index.html</b> sudah versi terbaru dan deployment dibuat dengan <b>New version</b>.</small></div>')},12000);
  try{const r=await gs('getInit',TOKEN);clearTimeout(hint);USER=r.user||null;if(!USER){TOKEN='';store.set('');try{localStorage.removeItem('earsip_usr')}catch(e){}}else{try{localStorage.setItem('earsip_usr',JSON.stringify(USER))}catch(e){}}
-  const M={};ORDER.forEach(k=>{if(r.modules[k])M[k]=r.modules[k]});MODS=M;SET=r.settings;cache=r.data||{};DASH=r.dash||null;DASH_T=Date.now();READY=true;buildSide();
+  const M={};ORDER.forEach(k=>{if(r.modules[k])M[k]=r.modules[k]});MODS=M;SET=r.settings;DASH=r.dash||null;DASH_T=Date.now();READY=true;buildSide();
   const hilang=ORDER.filter(k=>!r.modules[k]);if(hilang.length)toast('Code.gs belum versi terbaru, menu belum lengkap. Perbarui Code.gs lalu buat New version.',1,12000);
-  const go=PENDING||'dash';PENDING='';nav(go);hideSplash()}
- catch(e){clearTimeout(hint);hideSplash();$('#main').innerHTML=`<div class="card"><h3>Gagal memuat data</h3><p style="color:#b83232">${esc((e&&e.message)||e)}</p><p class="sub">Periksa Code.gs dan index.html sudah versi terbaru, jalankan fungsi <b>setup</b> sekali di editor Apps Script untuk memberi izin, lalu buat deployment <b>New version</b>.</p><button class="btn" onclick="location.reload()">Coba lagi</button></div>`}}
+  if(!USER){cache={};nav('dash')}else if(snap&&!PENDING)redraw();else{const go=PENDING||'dash';PENDING='';nav(go)}
+  saveSnap();loadAll()}
+ catch(e){clearTimeout(hint);if(snap){toast('Gagal memperbarui data. Menampilkan data terakhir.',1);return}$('#main').innerHTML=`<div class="card"><h3>Gagal memuat data</h3><p style="color:#b83232">${esc((e&&e.message)||e)}</p><p class="sub">Periksa Code.gs dan index.html sudah versi terbaru, jalankan fungsi <b>setup</b> sekali di editor Apps Script untuk memberi izin, lalu buat deployment <b>New version</b>.</p><button class="btn" onclick="location.reload()">Coba lagi</button></div>`}}
 init();
 </script></body></html>
