@@ -60,8 +60,8 @@ tfoot td{font-weight:700;background:#eaf5f9}a{color:var(--sea2)}
 #lg .av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#0e86b0,#0b5e86);color:#fff;display:grid;place-items:center;font-weight:700;flex:none;text-transform:uppercase}
 #lg .ac b{display:block;color:var(--txt);font-size:14px}#lg .ac small{color:var(--mut);font-size:12px}#lg .ac .rm{margin-left:auto;border:0;background:none;color:#a33;cursor:pointer;font-size:18px;line-height:1;padding:4px 8px;border-radius:6px}#lg .ac .rm:hover{background:#fbe4e4}
 #lg .hint{font-size:12px;color:var(--mut);margin-top:6px}
-#tauth{display:flex;align-items:center;gap:8px;margin-left:16px;border:0;border-radius:10px;padding:9px 15px;font:inherit;font-weight:600;color:#fff;background:#1f9d5a;cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px #0003}
-#tauth:hover{background:#27b96b}#tauth.out{background:#d64545}#tauth.out:hover{background:#e65b5b}
+#tauth{display:flex;align-items:center;gap:8px;margin-left:16px;border:0;border-radius:50%;width:42px;height:42px;flex:none;justify-content:center;padding:0;font:inherit;font-weight:600;color:#fff;background:#1f9d5a;cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px #0003}
+#tauth:hover{background:#27b96b}#tauth span{display:none}#tauth.out{background:#d64545}#tauth.out:hover{background:#e65b5b}
 .greet{display:flex;align-items:center;gap:16px;padding:18px 22px;margin-bottom:16px;border-radius:16px;color:#fff;background:linear-gradient(120deg,#0b5e86,#0e86b0 60%,#18b4d4);box-shadow:0 8px 22px #0b5e8640;position:relative;overflow:hidden}
 .greet:after{content:"";position:absolute;right:-34px;top:-40px;width:150px;height:150px;border-radius:50%;background:#ffffff1f}
 .greet .gi{width:54px;height:54px;border-radius:15px;background:#ffffff2b;display:grid;place-items:center;flex:none}.greet .gi svg{width:28px;height:28px}
@@ -79,7 +79,7 @@ tfoot td{font-weight:700;background:#eaf5f9}a{color:var(--sea2)}
  #bnav .fab.on{background:linear-gradient(135deg,#18d6e8,#0e9fc0)}
  #bnav .fab.x{background:linear-gradient(135deg,#e65b5b,#c93a3a)}
  #bnav .lab{margin-top:-4px}#bnav #bn_menu.on .lab{color:#7fe8f7}
- #bnav .pill{width:46px;height:30px;border-radius:15px;display:grid;place-items:center;color:#fff;background:#1f9d5a}#bnav .pill.out{background:#d64545}#bnav .pill svg{width:20px;height:20px}
+ #bnav .pill{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;background:#1f9d5a}#bnav .pill.out{background:#d64545}#bnav .pill svg{width:20px;height:20px}
  #bnav>a#bn_auth{color:#fff}
  #mbd{display:block;position:fixed;inset:0;background:#0007;z-index:40;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}#mbd.show{opacity:1;visibility:visible}
  #msheet{display:block;position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom));max-height:70vh;overflow-y:auto;background:#fff;border-radius:22px 22px 0 0;z-index:41;transform:translateY(105%);visibility:hidden;transition:transform .32s ease,visibility .32s;padding:16px 14px 40px;box-shadow:0 -10px 30px #0005;overscroll-behavior:contain}
@@ -276,7 +276,7 @@ function pMod(k){const m=MODS[k];$('#main').innerHTML=`<h2>${m.book.replace('BUK
  <div class="card"><div class="bar">${USER?`<div style="min-width:0"><button class="btn" onclick="openForm('${k}')">${ic('plus')} Tambah Data</button></div>`:''}${USER&&k=='anggota'?`<div style="min-width:0"><button class="btn alt" onclick="openSK()">${ic('clip')} SK &amp; Masa Jabatan</button></div>`:''}${m.noYear?'':`<div style="min-width:110px"><label>Tahun</label><select id="yr" onchange="draw('${k}')"><option>${today().slice(0,4)}</option></select></div>`}<div class="grow"><label>Cari</label><input id="q" oninput="draw('${k}')" placeholder="Ketik kata kunci…"></div>
  ${k=='keuangan'?`<div style="min-width:140px"><label>Bulan</label><select id="mo" onchange="draw('${k}')"><option value="">Semua Bulan</option>${BLN.map((b,i)=>`<option value="${String(i+1).padStart(2,'0')}">${b}</option>`).join('')}</select></div>`:''}
  <div style="min-width:0"><button class="btn" id="bp" onclick="pdf('${k}')">${ic('pr')} Cetak PDF</button></div></div><div class="tw"><table><thead></thead><tbody><tr><td class="empty">Memuat…</td></tr></tbody><tfoot></tfoot></table></div></div>`;
- if(cache[k])draw(k);
+ if(cache[k])return draw(k); // sudah dimuat di awal
  call('listRecords',k).then(r=>{cache[k]=r;if(page==k)draw(k)})}
 function openForm(k,rec){if(!USER)return toast('Login diperlukan untuk menambah atau mengubah data',1);if(k=='rapat')return openRapat(rec?rec.id:null);$('#fm .fbox').style.maxWidth='';const m=MODS[k];editId=rec?rec.id:null;
  const kw=k=='keuangan';let fh=m.fields.filter(f=>!f.sk&&!(kw&&(f.key=='penerimaan'||f.key=='pengeluaran'))).map(f=>field(f,rec?rec[f.key]:(f.type=='date'&&f.key==m.dateField?today():''))).join('');
@@ -459,7 +459,7 @@ async function doLogin(){const u=$('#lg_u').value.trim(),p=$('#lg_p').value;$('#
  const dev=selAcc&&selAcc.u==u?selAcc:null;
  $('#lg_b').disabled=true;busy(1);
  try{const r=dev?await gs('loginDevice',u,dev.rt):await gs('login',u,p);
-  setUser(r.user,r.token);gs('getSettings',r.token).then(s=>{SET=s}).catch(()=>{});$('#lg').classList.remove('show');toast('Login berhasil. Selamat datang, '+esc(r.user.u));nav(r.user.mc?'set':page);}
+  setUser(r.user,r.token);gs('getSettings',r.token).then(s=>{SET=s}).catch(()=>{});if(!r.user.mc)gs('getAll',r.token).then(d=>{if(TOKEN!==r.token)return;cache=Object.assign(d,cache);if(MODS[page])draw(page)}).catch(()=>{});$('#lg').classList.remove('show');toast('Login berhasil. Selamat datang, '+esc(r.user.u));nav(r.user.mc?'set':page);}
  catch(e){const m=(e&&e.message)||'Login gagal';$('#lg_e').textContent=m;if(dev){setAccts(accts().filter(x=>x.u!=dev.u));selAcc=null;$('#lg_p').value=''}}
  finally{const b=$('#lg_b');if(b)b.disabled=false;busy(0)}}
 async function saveDev(u){const r=await call('rememberDevice');setAccts(accts().filter(a=>a.u!=u).concat([{u:u,rt:r.rt,t:Date.now()}]));
@@ -504,7 +504,7 @@ async function init(){
  buildSide();nav('dash');                                  // sidebar & kerangka dashboard tampil seketika
  const hint=setTimeout(()=>{const n=document.querySelector('#main .sub');if(n)n.insertAdjacentHTML('afterend','<div class="empty"><small>Masih memuat&hellip; Jika terlalu lama, pastikan <b>Code.gs</b> dan <b>index.html</b> sudah versi terbaru dan deployment dibuat dengan <b>New version</b>.</small></div>')},12000);
  try{const r=await gs('getInit',TOKEN);clearTimeout(hint);USER=r.user||null;if(!USER){TOKEN='';store.set('');try{localStorage.removeItem('earsip_usr')}catch(e){}}else{try{localStorage.setItem('earsip_usr',JSON.stringify(USER))}catch(e){}}
-  const M={};ORDER.forEach(k=>{if(r.modules[k])M[k]=r.modules[k]});MODS=M;SET=r.settings;DASH=r.dash||null;DASH_T=Date.now();READY=true;buildSide();
+  const M={};ORDER.forEach(k=>{if(r.modules[k])M[k]=r.modules[k]});MODS=M;SET=r.settings;cache=r.data||{};DASH=r.dash||null;DASH_T=Date.now();READY=true;buildSide();
   const hilang=ORDER.filter(k=>!r.modules[k]);if(hilang.length)toast('Code.gs belum versi terbaru, menu belum lengkap. Perbarui Code.gs lalu buat New version.',1,12000);
   const go=PENDING||'dash';PENDING='';nav(go);hideSplash()}
  catch(e){clearTimeout(hint);hideSplash();$('#main').innerHTML=`<div class="card"><h3>Gagal memuat data</h3><p style="color:#b83232">${esc((e&&e.message)||e)}</p><p class="sub">Periksa Code.gs dan index.html sudah versi terbaru, jalankan fungsi <b>setup</b> sekali di editor Apps Script untuk memberi izin, lalu buat deployment <b>New version</b>.</p><button class="btn" onclick="location.reload()">Coba lagi</button></div>`}}
