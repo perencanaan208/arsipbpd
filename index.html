@@ -227,7 +227,7 @@ const fd=s=>{const p=String(s||'').split('-');return p.length==3?`${p[2]}/${p[1]
 const fn=n=>Number(n||0).toLocaleString('id-ID');
 function toast(h,err,ms){const d=document.createElement('div');d.className='t'+(err?' err':'');d.innerHTML=h;$('#toast').append(d);setTimeout(()=>d.remove(),ms||5000)}
 function busy(on){$('#ld').style.width=on?'70%':'100%';if(!on)setTimeout(()=>$('#ld').style.width='0',300)}
-const TOKFN=['listRecords','getRapat','saveRecord','deleteRecord','saveRapat','saveSK','saveSettings','listUsers','addAdmin','deleteAdmin','resetAdminPassword','changeCredentials','rememberDevice'];
+const TOKFN=['listRecords','getRapat','saveRecord','deleteRecord','saveRapat','saveSK','saveSettings','listUsers','addAdmin','deleteAdmin','resetAdminPassword','changeCredentials','rememberDevice','moveRecord'];
 async function call(f,...a){if(TOKFN.includes(f))a.push(TOKEN);busy(1);try{return await gs(f,...a)}catch(e){const m=(e&&e.message)||String(e);toast(esc(m),1);if(/Sesi berakhir/.test(m)&&typeof setUser=='function'){setUser(null,'');nav(page=='set'?'dash':page)}throw e}finally{busy(0)}}
 function mConfirm(q,cb,label,o){o=o||{};$('#mq').textContent=q;$('#my').textContent=label||'Hapus';$('#my').className='btn '+(o.cls===undefined?'red':o.cls);$('#mn').textContent=o.no||'Batal';$('#modal').classList.add('show');$('#my').onclick=()=>{mClose();cb()}}function mClose(){$('#modal').classList.remove('show')}
 
@@ -329,14 +329,19 @@ function acts(k,r){const pr=`<button onclick="printRapat('${r.id}')" title="Ceta
  return`<td class="ac">${k=='rapat'?`<button onclick="openNotulen('${r.id}')" title="Notulen &amp; Foto">${ic('notulen')}</button>`+pr:''}<button onclick="edit('${k}','${r.id}')" title="Ubah">${ic('edit')}</button><button class="d" onclick="del('${k}','${r.id}')" title="Hapus">${ic('del')}</button></td>`}
 function draw(k){fillYears(k);const yr=yv(),m=MODS[k],q=($('#q').value||'').toLowerCase(),mo=k=='keuangan'?$('#mo').value:'',df=m.dateField;
  let rows=(cache[k]||[]).filter(r=>(!q||m.fields.some(f=>String(r[f.key]).toLowerCase().includes(q)))&&(yr=='all'||yearOf(k,r)==yr)&&(!mo||moOf(k,r)==mo));
- rows.sort((a,b)=>df?(k=='keuangan'?1:-1)*String(a[df]).localeCompare(b[df]):b._dibuat-a._dibuat);
+ if(k!='anggota')rows.sort((a,b)=>df?(k=='keuangan'?1:-1)*String(a[df]).localeCompare(b[df]):b._dibuat-a._dibuat); // anggota: urutan manual (urutan baris di sheet)
+ const urut=k=='anggota'&&USER&&USER.r=='superadmin'&&!q;
  $('thead').innerHTML='<tr><th>No</th>'+m.fields.filter(f=>!f.hideCol).map(f=>`<th>${esc(f.short||f.label)}</th>`).join('')+m.extra.map(e=>e.kind=='blank'?'':`<th>${e.label}</th>`).join('')+(USER||k=='rapat'?'<th>Aksi</th>':'')+'</tr>';
  let s=0,ti=0,to=0;const span=m.fields.length+2+(k=='keuangan'?1:0);
  $('tbody').innerHTML=rows.length?rows.map((r,i)=>{let sd='';if(k=='keuangan'){s+=r.penerimaan-r.pengeluaran;ti+=r.penerimaan;to+=r.pengeluaran;sd=`<td class="r">${fn(s)}</td>`}
-  return`<tr><td>${i+1}</td>${m.fields.filter(f=>!f.hideCol).map(f=>cell(f,r,k)).join('')}${sd}${m.extra.map(e=>e.kind=='sk'||e.kind=='masa'?`<td>${esc(skText(e.kind))}</td>`:e.kind=='notulen'?`<td>${r.ringkasan?'Ada':'Belum'}</td>`:e.kind=='skfile'?`<td>${SET.skFile?`<a href="${esc(SET.skFile)}" target="_blank">${ic('clip')}</a>`:''}</td>`:'').join('')}${acts(k,r)}</tr>`}).join(''):`<tr><td colspan="${span}" class="empty">Belum ada data</td></tr>`;
+  return`<tr><td>${i+1}${urut?ordBtn(r.id,i,rows.length):''}</td>${m.fields.filter(f=>!f.hideCol).map(f=>cell(f,r,k)).join('')}${sd}${m.extra.map(e=>e.kind=='sk'||e.kind=='masa'?`<td>${esc(skText(e.kind))}</td>`:e.kind=='notulen'?`<td>${r.ringkasan?'Ada':'Belum'}</td>`:e.kind=='skfile'?`<td>${SET.skFile?`<a href="${esc(SET.skFile)}" target="_blank">${ic('clip')}</a>`:''}</td>`:'').join('')}${acts(k,r)}</tr>`}).join(''):`<tr><td colspan="${span}" class="empty">Belum ada data</td></tr>`;
  $('tfoot').innerHTML=k=='keuangan'&&rows.length?`<tr><td colspan="3">JUMLAH</td><td class="r">${fn(ti)}</td><td class="r">${fn(to)}</td><td class="r">${fn(ti-to)}</td><td></td></tr>`:`<tr><td colspan="${span}">Total: ${rows.length} data</td></tr>`}
+function ordBtn(id,i,n){const b=(d,off,t,p)=>`<button title="${t}" aria-label="${t}" onclick="geser('${esc(id)}',${d})"${off?' disabled':''} style="display:grid;place-items:center;width:32px;height:28px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--sea);cursor:pointer;opacity:${off?.3:1}"><svg class="i" viewBox="0 0 24 24"><polyline points="${p}"/></svg></button>`;
+ return`<div style="display:flex;flex-direction:column;gap:4px;margin-top:6px">${b(-1,i==0,'Naikkan','18 15 12 9 6 15')}${b(1,i==n-1,'Turunkan','6 9 12 15 18 9')}</div>`}
+let GESER=false;
+async function geser(id,d){if(GESER)return;GESER=true;try{await call('moveRecord','anggota',id,d);cache.anggota=await call('listRecords','anggota');if(page=='anggota')draw('anggota')}catch(e){}finally{GESER=false}}
 function pdf(k){const yr=yv(),m=MODS[k],df=m.dateField,mo=k=='keuangan'?$('#mo').value:'',up=x=>String(x||'').toUpperCase();
- let rows=(cache[k]||[]).filter(r=>(yr=='all'||yearOf(k,r)==yr)&&(!mo||moOf(k,r)==mo));rows.sort((a,b)=>df?String(a[df]).localeCompare(b[df]):a._dibuat-b._dibuat);
+ let rows=(cache[k]||[]).filter(r=>(yr=='all'||yearOf(k,r)==yr)&&(!mo||moOf(k,r)==mo));if(k!='anggota')rows.sort((a,b)=>df?String(a[df]).localeCompare(b[df]):a._dibuat-b._dibuat);
  const pf=m.fields.filter(f=>f.type!='file'&&!f.hideCol),ex=m.extra.filter(e=>e.kind!='skfile'&&e.kind!='notulen'),W=[4].concat(pf.map(f=>f.w),ex.map(e=>e.w)),T=W.reduce((a,b)=>a+b,0);
  let sd=0,ti=0,to=0;
  const body=rows.map((r,i)=>{let t=`<tr><td class="c">${i+1}</td>`;
@@ -454,14 +459,12 @@ async function doLogin(){const u=$('#lg_u').value.trim(),p=$('#lg_p').value;$('#
  const dev=selAcc&&selAcc.u==u?selAcc:null;
  $('#lg_b').disabled=true;busy(1);
  try{const r=dev?await gs('loginDevice',u,dev.rt):await gs('login',u,p);
-  setUser(r.user,r.token);gs('getSettings',r.token).then(s=>{SET=s}).catch(()=>{});$('#lg').classList.remove('show');toast('Login berhasil. Selamat datang, '+esc(r.user.u));nav(r.user.mc?'set':page);
-  if(!dev&&!r.user.mc&&!accts().some(a=>a.u==r.user.u))setTimeout(()=>offerSave(r.user.u),700)}
+  setUser(r.user,r.token);gs('getSettings',r.token).then(s=>{SET=s}).catch(()=>{});$('#lg').classList.remove('show');toast('Login berhasil. Selamat datang, '+esc(r.user.u));nav(r.user.mc?'set':page);}
  catch(e){const m=(e&&e.message)||'Login gagal';$('#lg_e').textContent=m;if(dev){setAccts(accts().filter(x=>x.u!=dev.u));selAcc=null;$('#lg_p').value=''}}
  finally{const b=$('#lg_b');if(b)b.disabled=false;busy(0)}}
 async function saveDev(u){const r=await call('rememberDevice');setAccts(accts().filter(a=>a.u!=u).concat([{u:u,rt:r.rt,t:Date.now()}]));
  if(!accts().some(a=>a.u==u&&a.rt==r.rt)){gs('forgetDevice',r.rt).catch(()=>{});toast('Browser Anda memblokir penyimpanan data situs, jadi akun tidak bisa disimpan di perangkat ini. Aktifkan cookie/penyimpanan situs untuk aplikasi ini lalu coba lagi.',1,9000);return false}
  toast('Akun disimpan di perangkat ini &#10004;');return true}
-function offerSave(u){mConfirm('Simpan akun "'+u+'" di perangkat ini? Login berikutnya cukup pilih username lalu klik Masuk, tanpa mengetik password. Password Anda tidak disimpan di browser. Jangan pilih Ya di komputer umum atau milik bersama.',async()=>{try{await saveDev(u)}catch(e){}},'Ya, Simpan',{no:'Tidak',cls:''})}
 async function doLogout(){try{await gs('logout',TOKEN)}catch(e){}setUser(null,'');cache={};SET.skFile='';if(typeof closeForm=='function')closeForm();toast('Anda telah logout');nav('dash')}
 function askPw(title,cb){$('#lg .box').innerHTML=`<h3 style="margin:0 0 12px;color:var(--sea)">${ic('edit')} ${title}</h3>${pwIn('ip_p','Password baru (min. 8 karakter)','new-password')}<div id="lg_e" class="lgerr"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn alt" onclick="$('#lg').classList.remove('show')">Batal</button><button class="btn" id="lg_b">Simpan</button></div>`;
  const go=async()=>{const v=$('#ip_p').value;if(v.length<8)return $('#lg_e').textContent='Password minimal 8 karakter';$('#lg_b').disabled=true;try{await cb(v);$('#lg').classList.remove('show')}catch(e){$('#lg_e').textContent=(e&&e.message)||'Gagal';$('#lg_b').disabled=false}};
