@@ -223,7 +223,7 @@ function field(f,v){const id='f_'+f.key,req=f.required?' <em>*</em>':'',val=esc(
  if(f.type=='file')return`<div><label>${f.label}</label><input type="file" id="${id}" accept="application/pdf,.pdf"></div>`;
  return`<div><label>${f.label}${req}</label><input id="${id}" placeholder="${esc(f.placeholder||'')}" type="${f.type=='number'?'number':f.type=='date'?'date':'text'}" ${f.type=='number'?'min="0" step="any"':''} value="${val}"></div>`}
 function pMod(k){const m=MODS[k];$('#main').innerHTML=`<h2>${m.book.replace('BUKU ','').replace(/\b(\w)(\w*)/g,(a,b,c)=>b+c.toLowerCase()).replace(/\bBpd\b/g,'BPD')}</h2><div class="sub">Klik Tambah Data untuk mengisi, rekap dan cetak PDF resmi ada di bawah.</div>
- <div class="card"><div class="bar">${USER?`<div style="min-width:0"><button class="btn" onclick="openForm('${k}')">${ic('plus')} Tambah Data</button></div>`:''}${USER&&k=='anggota'?`<div style="min-width:0"><button class="btn alt" onclick="openSK()">${ic('clip')} SK &amp; Masa Jabatan</button></div>`:''}${m.noYear?'':`<div style="min-width:110px"><label>Tahun</label><select id="yr" onchange="draw('${k}')"><option>${today().slice(0,4)}</option></select></div>`}<div class="grow"><label>Cari</label><input id="q" oninput="draw('${k}')" placeholder="Ketik kata kunci…"></div>
+ <div class="card"><div class="bar">${USER?`<div style="min-width:0"><button class="btn" onclick="openForm('${k}')">${ic('plus')} Tambah Data</button></div>`:''}${USER&&k=='anggota'?`<div style="min-width:0"><button class="btn alt" onclick="openSK()">${ic('clip')} SK &amp; Masa Jabatan</button></div>`:''}${k=='anggota'?`<div style="min-width:0"><button class="btn alt" id="nik_b" onclick="toggleNik()">${nikLabel()}</button></div>`:''}${m.noYear?'':`<div style="min-width:110px"><label>Tahun</label><select id="yr" onchange="draw('${k}')"><option>${today().slice(0,4)}</option></select></div>`}<div class="grow"><label>Cari</label><input id="q" oninput="draw('${k}')" placeholder="Ketik kata kunci…"></div>
  ${k=='keuangan'?`<div style="min-width:140px"><label>Bulan</label><select id="mo" onchange="draw('${k}')"><option value="">Semua Bulan</option>${BLN.map((b,i)=>`<option value="${String(i+1).padStart(2,'0')}">${b}</option>`).join('')}</select></div>`:''}
  <div style="min-width:0"><button class="btn" id="bp" onclick="pdf('${k}')">${ic('pr')} Cetak PDF</button></div></div><div class="tw"><table><thead></thead><tbody><tr><td class="empty">Memuat…</td></tr></tbody><tfoot></tfoot></table></div></div>`;
  if(cache[k])return draw(k); // sudah dimuat di awal
@@ -263,7 +263,12 @@ function edit(k,id){const r=cache[k].find(x=>x.id==id);openForm(k,r)}
 function del(k,id){if(!USER)return toast('Login diperlukan',1);mConfirm('Hapus data ini? Tindakan tidak dapat dibatalkan.',async()=>{await call('deleteRecord',k,id);cache[k]=cache[k].filter(x=>x.id!=id);draw(k);toast('Data dihapus')})}
 const hari=v=>v?new Date(v+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long'}):'';
 function joined(k,f,r){const g=(x,v)=>x.type=='date'?fd(v):String(v??'');const a=g(f,r[f.key]);if(!f.join)return a;const jf=MODS[k].fields.find(x=>x.key==f.join),b=g(jf,r[f.join]);return[a,b].filter(Boolean).join(f.sep||', ')}
-function cell(f,r,k){const v=r[f.key];if(f.join)return`<td>${esc(joined(k,f,r))}</td>`;if(f.type=='date')return`<td>${f.hari&&v?hari(v)+', ':''}${fd(v)}</td>`;if(f.type=='number')return`<td class="r">${v?fn(v):''}</td>`;
+// Sensor NIK: tersensor setiap aplikasi dibuka; berlaku untuk tabel dan Cetak PDF
+let NIK_BUKA=false;
+const nikTxt=v=>{v=String(v||'');return NIK_BUKA||!v?v:v.slice(0,6)+'*'.repeat(Math.max(v.length-6,0))};
+const nikLabel=()=>NIK_BUKA?'Sensor NIK':'Tampilkan NIK';
+function toggleNik(){NIK_BUKA=!NIK_BUKA;const b=$('#nik_b');if(b)b.textContent=nikLabel();draw('anggota')}
+function cell(f,r,k){const v=r[f.key];if(f.key=='nik')return`<td>${esc(nikTxt(v))}</td>`;if(f.join)return`<td>${esc(joined(k,f,r))}</td>`;if(f.type=='date')return`<td>${f.hari&&v?hari(v)+', ':''}${fd(v)}</td>`;if(f.type=='number')return`<td class="r">${v?fn(v):''}</td>`;
 
  if(f.type=='image')return`<td>${v?`<img src="${thumb(v,160)}" style="width:44px;height:58px;object-fit:cover;border-radius:6px;border:1px solid var(--line)">`:''}</td>`;
  if(f.type=='file')return`<td>${v?`<a href="${esc(v)}" target="_blank">${ic('clip')}</a>`:''}</td>`;return`<td>${esc(v)}</td>`}
@@ -295,7 +300,7 @@ function pdf(k){const yr=yv(),m=MODS[k],df=m.dateField,mo=k=='keuangan'?$('#mo')
  const pf=m.fields.filter(f=>f.type!='file'&&!f.hideCol),ex=m.extra.filter(e=>e.kind!='skfile'&&e.kind!='notulen'),W=[4].concat(pf.map(f=>f.w),ex.map(e=>e.w)),T=W.reduce((a,b)=>a+b,0);
  let sd=0,ti=0,to=0;
  const body=rows.map((r,i)=>{let t=`<tr><td class="c">${i+1}</td>`;
-  pf.forEach(f=>t+=f.join?`<td>${esc(joined(k,f,r))}</td>`:f.type=='image'?`<td class="c">${r[f.key]?`<img src="${thumb(r[f.key],200)}" style="width:34px;height:45px;object-fit:cover">`:''}</td>`:f.type=='date'?`<td class="c">${f.hari&&r[f.key]?hari(r[f.key])+', ':''}${fd(r[f.key])}</td>`:f.type=='number'?`<td class="${k=='keuangan'?'r':'c'}">${r[f.key]?fn(r[f.key]):''}</td>`:`<td>${esc(r[f.key])}</td>`);
+  pf.forEach(f=>t+=f.join?`<td>${esc(joined(k,f,r))}</td>`:f.type=='image'?`<td class="c">${r[f.key]?`<img src="${thumb(r[f.key],200)}" style="width:34px;height:45px;object-fit:cover">`:''}</td>`:f.type=='date'?`<td class="c">${f.hari&&r[f.key]?hari(r[f.key])+', ':''}${fd(r[f.key])}</td>`:f.type=='number'?`<td class="${k=='keuangan'?'r':'c'}">${r[f.key]?fn(r[f.key]):''}</td>`:`<td>${esc(f.key=='nik'?nikTxt(r[f.key]):r[f.key])}</td>`);
   if(k=='keuangan'){sd+=r.penerimaan-r.pengeluaran;ti+=r.penerimaan;to+=r.pengeluaran}
   ex.forEach(e=>t+=e.kind=='saldo'?`<td class="r">${fn(sd)}</td>`:e.kind=='sk'||e.kind=='masa'?`<td>${esc(skText(e.kind))}</td>`:'<td></td>');return t+'</tr>'}).join('')||`<tr><td colspan="${pf.length+ex.length+1}" class="c">Tidak ada data</td></tr>`;
  const foot=k=='keuangan'&&rows.length?`<tr class="b"><td colspan="3" class="c">JUMLAH</td><td class="r">${fn(ti)}</td><td class="r">${fn(to)}</td><td class="r">${fn(ti-to)}</td></tr>`:'';
@@ -415,7 +420,7 @@ async function doLogin(){const u=$('#lg_u').value.trim(),p=$('#lg_p').value;$('#
 async function saveDev(u){const r=await call('rememberDevice');setAccts(accts().filter(a=>a.u!=u).concat([{u:u,rt:r.rt,t:Date.now()}]));
  if(!accts().some(a=>a.u==u&&a.rt==r.rt)){gs('forgetDevice',r.rt).catch(()=>{});toast('Browser Anda memblokir penyimpanan data situs, jadi akun tidak bisa disimpan di perangkat ini. Aktifkan cookie/penyimpanan situs untuk aplikasi ini lalu coba lagi.',1,9000);return false}
  toast('Akun disimpan di perangkat ini &#10004;');return true}
-async function doLogout(){try{await gs('logout',TOKEN)}catch(e){}setUser(null,'');cache={};SET.skFile='';if(typeof closeForm=='function')closeForm();toast('Anda telah logout');nav('dash')}
+async function doLogout(){try{await gs('logout',TOKEN)}catch(e){}setUser(null,'');cache={};NIK_BUKA=false;SET.skFile='';if(typeof closeForm=='function')closeForm();toast('Anda telah logout');nav('dash')}
 function askPw(title,cb){$('#lg .box').innerHTML=`<h3 style="margin:0 0 12px;color:var(--sea)">${ic('edit')} ${title}</h3>${pwIn('ip_p','Password baru (min. 8 karakter)','new-password')}<div id="lg_e" class="lgerr"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn alt" onclick="$('#lg').classList.remove('show')">Batal</button><button class="btn" id="lg_b">Simpan</button></div>`;
  const go=async()=>{const v=$('#ip_p').value;if(v.length<8)return $('#lg_e').textContent='Password minimal 8 karakter';$('#lg_b').disabled=true;try{await cb(v);$('#lg').classList.remove('show')}catch(e){$('#lg_e').textContent=(e&&e.message)||'Gagal';$('#lg_b').disabled=false}};
  $('#lg_b').onclick=go;$('#ip_p').addEventListener('keydown',e=>{if(e.key=='Enter')go()});$('#lg').classList.add('show');setTimeout(()=>$('#ip_p').focus(),50)}
