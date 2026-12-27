@@ -118,6 +118,13 @@ else if(!window.__b2){var x=document.createElement('pre');x.style.cssText='posit
 .dchart{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin:16px 0 8px}.dchart div{text-align:center;min-width:0}.dchart p{display:flex;align-items:flex-end;justify-content:center;gap:2px;height:120px;margin:0;border-bottom:1px solid var(--line)}.dchart i{width:40%;background:var(--sea2);border-radius:3px 3px 0 0}.dchart i.k{background:#d64545}.dchart small{font-size:10px}
 .dleg{display:inline-block;width:10px;height:10px;background:var(--sea2)}.dleg.k{background:#d64545}
 </style>
+<style>
+.gh{display:flex;align-items:center;gap:14px;width:100%;flex:none;border:0;background:none;font:inherit;text-align:left;cursor:pointer;white-space:nowrap}
+.gh .pn{margin-left:auto;transition:transform .2s}.gh.buka .pn{transform:rotate(180deg)}.gh span{overflow:hidden;text-overflow:ellipsis}
+#side .gh{color:#cfe8f3;padding:14px 16px;border-radius:10px;margin-bottom:2px}#side .gh:hover,#side .gh.buka{background:#ffffff1a;color:#fff}#side .gh.has{color:var(--aqua)}
+.sm{display:none}.sm.buka{display:block}#side:not(.open) .gh .pn{display:none}#side.open .sm a{padding-left:34px}
+#msheet .gh{color:var(--sea);padding:13px 8px;border-top:1px solid var(--line);font-weight:600}#msheet .g.sm{display:none}#msheet .g.sm.buka{display:grid;margin-bottom:10px}
+</style>
 </head><body>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 <div id="ld"></div>
@@ -207,20 +214,27 @@ setInterval(tick,1000);tick();
 function toggleSide(){if(innerWidth<=800){const o=$('#side').classList.toggle('open');$('#bd').classList.toggle('show',o);return}const p=document.body.classList.toggle('pin');$('#side').classList.toggle('open',p)}
 $('#side').addEventListener('mouseenter',()=>{if(innerWidth>800)$('#side').classList.add('open')});
 $('#side').addEventListener('mouseleave',()=>{if(innerWidth>800&&!document.body.classList.contains('pin'))$('#side').classList.remove('open')});
+const GRUP=[['Persuratan','surat_masuk',['surat_masuk','surat_keluar','ekspedisi']],['Kelembagaan BPD','anggota',['anggota','kegiatan','rapat','tamu']],['Aspirasi & Musyawarah','aspirasi',['aspirasi','musdes','musrenbang']],['Keuangan & Aset','keuangan',['keuangan','inventaris']],['Peraturan & Berkas','peraturan',['peraturan','perdes','berkas']]];
+let BUKA=-1;
+const grupDari=k=>GRUP.findIndex(g=>g[2].includes(k));
+function tandaiGrup(){document.querySelectorAll('[data-g]').forEach(e=>{const i=+e.dataset.g;e.classList.toggle('buka',i==BUKA);e.classList.toggle('has',i==grupDari(page));if(e.tagName!='DIV')e.setAttribute('aria-expanded',i==BUKA)})}
+function bukaGrup(i){BUKA=BUKA==i?-1:i;tandaiGrup()} // hanya satu sub menu yang terbuka
+const panah='<svg class="i pn" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>';
+const susun=(item,cls)=>GRUP.map(([nama,ik,isi],i)=>{const ada=isi.filter(k=>MODS[k]);return ada.length?`<button class="gh" data-g="${i}" title="${esc(nama)}" onclick="bukaGrup(${i})">${ic(ik)}<span>${esc(nama)}</span>${panah}</button><div class="${cls}" data-g="${i}">${ada.map(item).join('')}</div>`:''}).join('');
 function buildSide(){const it=(k,t,i)=>`<a id="m_${k}" title="${t}" onclick="nav('${k}')">${ic(i||k)}<span>${t}</span></a>`;
- $('#side').innerHTML=it('dash','Beranda','dash')+(USER?'<hr>'+Object.keys(MODS).map(k=>it(k,MODS[k].title)).join(''):'')+'<div class="sp"></div>'+(USER?'<hr>'+it('set','Pengaturan','set'):'');renderChrome()}
+ $('#side').innerHTML=it('dash','Beranda','dash')+(USER?'<hr>'+susun(k=>it(k,MODS[k].title),'sm'):'')+'<div class="sp"></div>'+(USER?'<hr>'+it('set','Pengaturan','set'):'');renderChrome()}
 function renderChrome(){
  const t=$('#tauth');if(t){t.className=USER?'out':'in';t.title=USER?'Logout ('+USER.u+')':'Login';t.innerHTML=ic(USER?'logout':'login')+'<span>'+(USER?'Logout':'Login')+'</span>'}
  const sh=$('#msheet'),bn=$('#bnav');if(!sh||!bn)return;if(!USER){sh.classList.remove('open');const m=$('#mbd');if(m)m.classList.remove('show')}const open=sh.classList.contains('open');
- sh.innerHTML='<h4>Semua Menu</h4><div class="g">'+Object.keys(MODS).map(k=>`<a data-k="${k}" onclick="nav('${k}');closeSheet()">${ic(k)}<span>${esc(MODS[k].title)}</span></a>`).join('')+(USER?`<a data-k="set" onclick="nav('set');closeSheet()">${ic('set')}<span>Pengaturan</span></a>`:'')+'</div>';
+ sh.innerHTML='<h4>Semua Menu</h4>'+susun(k=>`<a data-k="${k}" onclick="nav('${k}');closeSheet()">${ic(k)}<span>${esc(MODS[k].title)}</span></a>`,'g sm')+(USER?`<div class="g"><a data-k="set" onclick="nav('set');closeSheet()">${ic('set')}<span>Pengaturan</span></a></div>`:'');
  bn.innerHTML=`<a id="bn_dash" onclick="nav('dash');closeSheet()">${ic('dash')}<span>Beranda</span></a>${USER?`<button id="bn_menu" onclick="toggleSheet()" aria-label="Menu"><span class="fab${open?' x':''}">${ic(open?'close':'menu')}</span><span class="lab">${open?'Tutup':'Menu'}</span></button>`:''}<a id="bn_auth" onclick="authClick()"><span class="pill ${USER?'out':'in'}">${ic(USER?'logout':'login')}</span><span>${USER?'Logout':'Login'}</span></a>`;
- markActive(page)}
+ markActive(page);tandaiGrup()}
 function markActive(k){document.querySelectorAll('#msheet .g a').forEach(a=>a.classList.toggle('on',a.dataset.k==k));const d=$('#bn_dash'),f=$('#bn_menu'),fb=f&&f.querySelector('.fab');if(d)d.classList.toggle('on',k=='dash');if(f)f.classList.toggle('on',k!='dash');if(fb)fb.classList.toggle('on',k!='dash'&&!fb.classList.contains('x'))}
 function toggleSheet(){const sh=$('#msheet'),o=!sh.classList.contains('open');sh.classList.toggle('open',o);$('#mbd').classList.toggle('show',o);const f=$('#bn_menu .fab'),l=$('#bn_menu .lab');if(f){f.classList.toggle('x',o);f.innerHTML=ic(o?'close':'menu')}if(l)l.textContent=o?'Tutup':'Menu';markActive(page)}
 function closeSheet(){const sh=$('#msheet');if(sh&&sh.classList.contains('open'))toggleSheet()}
 function greet(){const h=parseInt(new Intl.DateTimeFormat('en-US',{hourCycle:'h23',hour:'numeric',timeZone:'Asia/Jakarta'}).format(new Date()),10);return h>=4&&h<11?['Selamat Pagi','sun']:h>=11&&h<15?['Selamat Siang','sun']:h>=15&&h<18?['Selamat Sore','sunset']:['Selamat Malam','moon']}
 function greetHtml(){const g=greet();return`<div class="greet"><div class="gi">${ic(g[1])}</div><div><b>${g[0]}, ${esc(USER.u)}</b><span>${USER.r=='superadmin'?'Super Admin':'Admin'} E-ARSIP BPD &bull; Semoga hari Anda menyenangkan.</span></div></div>`}
-function nav(k){if(!USER)k='dash';if(!READY&&k!='dash'){PENDING=k;toast('Sedang memuat data, mohon tunggu sebentar…',0,2500);return}page=k;editId=null;document.querySelectorAll('#side a').forEach(a=>a.classList.toggle('on',a.id=='m_'+k));markActive(k);
+function nav(k){if(!USER)k='dash';if(!READY&&k!='dash'){PENDING=k;toast('Sedang memuat data, mohon tunggu sebentar…',0,2500);return}page=k;editId=null;BUKA=grupDari(k);tandaiGrup();document.querySelectorAll('#side a').forEach(a=>a.classList.toggle('on',a.id=='m_'+k));markActive(k);
  if(innerWidth<=800){$('#side').classList.remove('open');$('#bd').classList.remove('show')}
  k=='dash'?pDash():k=='set'?pSet():pMod(k);scrollTo(0,0)}
 
