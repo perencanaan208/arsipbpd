@@ -138,7 +138,7 @@ else if(!window.__b2){var x=document.createElement('pre');x.style.cssText='posit
 </style>
 <style>
 .djalan{overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 0;margin-bottom:14px;color:var(--sea);font-weight:600;white-space:nowrap}
-.djalan>div{display:inline-flex;animation:jalan 32s linear infinite}.djalan:hover>div{animation-play-state:paused}
+.djalan>div{display:inline-flex;animation:jalan 32s linear infinite}.djalan.jeda>div,.djalan:hover>div{animation-play-state:paused}
 .djalan span{padding:0 22px}.djalan span:before{content:'\25C6';color:var(--aqua);margin-right:10px;font-size:10px}
 @keyframes jalan{to{transform:translateX(-50%)}}
 #main.masuk>:not(h2):not(.sub),#main.masuk .dquick button{animation:naik .5s ease both}
@@ -148,7 +148,6 @@ else if(!window.__b2){var x=document.createElement('pre');x.style.cssText='posit
 .dquick button{transition:transform .2s,box-shadow .2s}.dquick button:hover{transform:translateY(-4px);box-shadow:0 8px 18px #04364f44}
 .greet .gi svg{animation:putar 14s linear infinite}@keyframes putar{to{transform:rotate(360deg)}}
 .dbar i{animation:isi 1.4s ease both}@keyframes isi{from{width:0}}
-@media(prefers-reduced-motion:reduce){.djalan{white-space:normal}.djalan>div{flex-wrap:wrap;animation:none}.djalan span[aria-hidden]{display:none}#main.masuk>*,#main.masuk .dquick button,.greet .gi svg,.dbar i{animation:none!important}}
 </style>
 </head><body>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
@@ -292,7 +291,7 @@ function dJalan(d){const g=greet(),a=USER&&terbaru('kegiatan','tanggal')[0],info
  if(SET.namaKetua)info.push('Ketua BPD: '+SET.namaKetua);
  if(a)info.push('Agenda terbaru: '+a.jenis+' ('+fd(a.tanggal)+')');
  info.push('Arsip tertata rapi, mudah ditemukan');
- const t=info.map(x=>`<span>${esc(x)}</span>`).join('');return`<div class="djalan"><div>${t}${t.replace(/<span>/g,'<span aria-hidden="true">')}</div></div>`}
+ const t=info.map(x=>`<span>${esc(x)}</span>`).join('');return`<div class="djalan" title="Klik untuk jeda" onclick="this.classList.toggle('jeda')"><div>${t}${t.replace(/<span>/g,'<span aria-hidden="true">')}</div></div>`}
 function renderDash(d,loading){const sub=`Ringkasan arsip dan data BPD Desa ${esc(SET.desa)}, Kec. ${esc(SET.kecamatan)}, Kab. ${esc(SET.kabupaten)}`,v=x=>loading?'&hellip;':fn(x);
  const cepat=USER?`<div class="dquick">${['surat_masuk','surat_keluar','rapat','tamu'].filter(k=>MODS[k]).map(k=>`<button onclick="buka('${k}')">${ic(k)}<span>${k=='rapat'?'Daftar Hadir':esc(MODS[k].title)}</span></button>`).join('')}</div>`:'';
  $('#main').innerHTML=`<h2>Beranda ${d.year}</h2><div class="sub">${sub}</div>${dJalan(d)}${USER?greetHtml():''}${cepat}
