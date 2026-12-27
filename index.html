@@ -113,8 +113,6 @@ else if(!window.__b2){var x=document.createElement('pre');x.style.cssText='posit
 .dquick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 14px}
 .dquick button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border:0;border-radius:14px;background:var(--sea);color:#fff;font:inherit;font-weight:600;cursor:pointer}
 .dcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-bottom:14px}.dcols:empty{display:none}.dcols>.card{margin:0;min-width:0}
-.dstat{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px;margin-bottom:14px}
-.dstat>*{display:flex;flex-direction:column;align-items:center;text-align:center;margin:0;padding:12px 6px;color:var(--sea)}.dstat>a{cursor:pointer}.dstat>a:hover{border-color:var(--aqua)}.dstat b{font-size:22px}.dstat small{color:var(--mut);line-height:1.2}
 .db{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);cursor:pointer;color:var(--sea)}.db span{display:block;min-width:0}.db b,.db small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.db b{color:var(--txt)}.db small{color:var(--mut)}
 .dbar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:10px 0 6px}.dbar i{display:block;height:100%;background:var(--aqua)}
 .dchart{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin:16px 0 8px}.dchart div{text-align:center;min-width:0}.dchart p{display:flex;align-items:flex-end;justify-content:center;gap:2px;height:120px;margin:0;border-bottom:1px solid var(--line)}.dchart i{width:40%;background:var(--sea2);border-radius:3px 3px 0 0}.dchart i.k{background:#d64545}.dchart small{font-size:10px}
@@ -237,10 +235,10 @@ function dMasa(){const t=String(SET.skTanggal||''),n=+SET.masaTahun;if(!/^\d{4}-
  let bl=(z.getFullYear()-now.getFullYear())*12+z.getMonth()-now.getMonth()-(z.getDate()<now.getDate()?1:0);
  const sisa=now>=z?'Masa jabatan telah berakhir':bl<1?Math.ceil((z-now)/864e5)+' hari lagi':`${Math.floor(bl/12)} tahun ${bl%12} bulan lagi`,persen=Math.min(100,Math.max(0,(now-a)/(z-a)*100));
  return dPanel(ic('anggota')+' Masa Jabatan BPD',`<b style="font-size:20px;color:var(--sea)">${sisa}</b><div class="dbar"><i style="width:${persen}%"></i></div><small>${fd(t.slice(0,10))} s.d. ${fd(z.toLocaleDateString('en-CA'))}</small>`)}
-function dPerlu(){if(!cache.aspirasi||!cache.rapat)return dPanel('Perlu Perhatian',dKosong('Memuat…'));
+function dPerlu(){if(!cache.aspirasi||!cache.rapat)return'';
  const x=cache.aspirasi.filter(r=>!String(r.tindakLanjut||'').trim()),y=cache.rapat.filter(r=>!String(r.ringkasan||'').trim());
  const isi=x.slice(0,3).map(r=>dBaris('aspirasi',r.pihak,'Aspirasi belum ditindaklanjuti')).join('')+y.slice(0,3).map(r=>dBaris('rapat',r.acara,'Notulen belum diisi · '+fd(r.tanggal))).join('');
- return dPanel(`Perlu Perhatian (${x.length+y.length})`,isi||dKosong('Semua sudah beres.'))}
+ return isi?dPanel(`Perlu Perhatian (${x.length+y.length})`,isi):''}
 function dTerbaru(){if(!cache.kegiatan||!cache.surat_masuk||!cache.surat_keluar)return dPanel('Data Terbaru',dKosong('Memuat…'));
  const ag=terbaru('kegiatan','tanggal').map(r=>dBaris('kegiatan',r.jenis,fd(r.tanggal))).join('');
  const sr=[].concat(cache.surat_masuk.map(r=>({k:'surat_masuk',t:r.tglTerima,j:r.perihal,o:'Dari '+r.asal})),cache.surat_keluar.map(r=>({k:'surat_keluar',t:r.tglAgenda,j:r.perihal,o:'Kepada '+r.tujuan}))).sort((a,b)=>String(b.t).localeCompare(String(a.t))).slice(0,5).map(r=>dBaris(r.k,r.j,fd(r.t)+' · '+r.o)).join('');
@@ -253,7 +251,6 @@ function renderDash(d,loading){const sub=`Ringkasan arsip dan data BPD Desa ${es
  const cepat=USER?`<div class="dquick">${['surat_masuk','surat_keluar','rapat','tamu'].filter(k=>MODS[k]).map(k=>`<button onclick="buka('${k}')">${ic(k)}<span>${k=='rapat'?'Daftar Hadir':esc(MODS[k].title)}</span></button>`).join('')}</div>`:'';
  $('#main').innerHTML=`<h2>Beranda ${d.year}</h2><div class="sub">${sub}</div>${USER?greetHtml():''}${cepat}
  <div class="dcols">${USER?dPerlu():''}${dMasa()}</div>
- <div class="dstat">${Object.keys(MODS).map(k=>`<${USER?`a onclick="nav('${k}')"`:'div'} class="card">${ic(k)}<b>${loading?'&hellip;':(d.counts[k]??0)}</b><small>${esc(MODS[k].title)}</small></${USER?'a':'div'}>`).join('')}</div>
  ${USER?`<div class="dcols">${dTerbaru()}</div>`:''}
  <div class="card"><h3>${ic('keuangan')} Keuangan Tahun ${d.year}</h3><div class="fin"><div>Total Penerimaan<b>Rp ${v(d.keuangan.in)}</b></div><div>Total Pengeluaran<b>Rp ${v(d.keuangan.out)}</b></div><div>Saldo<b>Rp ${v(d.keuangan.in-d.keuangan.out)}</b></div></div>${USER?dGrafik(d.year):''}</div>`}
 async function pDash(){
