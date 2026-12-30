@@ -149,6 +149,10 @@ else if(!window.__b2){var x=document.createElement('pre');x.style.cssText='posit
 .greet .gi svg{animation:putar 14s linear infinite}@keyframes putar{to{transform:rotate(360deg)}}
 .dbar i{animation:isi 1.4s ease both}@keyframes isi{from{width:0}}
 </style>
+<style>
+.dsurat{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}.dsurat>*{display:flex;align-items:center;gap:14px;margin:0;color:var(--sea);min-width:0}.dsurat>a{cursor:pointer}.dsurat>a:hover{border-color:var(--aqua)}
+.dsurat svg{width:34px;height:34px;flex:none}.dsurat small,.dsurat b{display:block}.dsurat small{color:var(--mut)}.dsurat b{font-size:28px}
+</style>
 </head><body>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 <div id="ld"></div>
@@ -295,6 +299,7 @@ function dJalan(d){const g=greet(),a=USER&&terbaru('kegiatan','tanggal')[0],info
 function renderDash(d,loading){const sub=`Ringkasan arsip dan data BPD Desa ${esc(SET.desa)}, Kec. ${esc(SET.kecamatan)}, Kab. ${esc(SET.kabupaten)}`,v=x=>loading?'&hellip;':fn(x);
  const cepat=USER?`<div class="dquick">${['surat_masuk','surat_keluar','rapat','tamu'].filter(k=>MODS[k]).map(k=>`<button onclick="buka('${k}')">${ic(k)}<span>${k=='rapat'?'Daftar Hadir':esc(MODS[k].title)}</span></button>`).join('')}</div>`:'';
  $('#main').innerHTML=`<h2>Beranda ${d.year}</h2><div class="sub">${sub}</div>${dJalan(d)}${USER?greetHtml():''}${cepat}
+ <div class="dsurat">${['surat_masuk','surat_keluar'].map(k=>`<${USER?`a onclick="nav('${k}')"`:'div'} class="card">${ic(k)}<span><small>${k=='surat_masuk'?'Surat Masuk':'Surat Keluar'} ${d.year}</small><b>${loading?'&hellip;':fn(d.counts[k]||0)}</b></span></${USER?'a':'div'}>`).join('')}</div>
  <div class="dcols">${USER?dPerlu():''}${dMasa()}</div>
  ${USER?`<div class="dcols">${dTerbaru()}</div>`:''}
  <div class="card"><h3>${ic('keuangan')} Keuangan Tahun ${d.year}</h3><div class="fin"><div>Total Penerimaan<b>Rp ${v(d.keuangan.in)}</b></div><div>Total Pengeluaran<b>Rp ${v(d.keuangan.out)}</b></div><div>Saldo<b>Rp ${v(d.keuangan.in-d.keuangan.out)}</b></div></div>${USER?dGrafik(d.year):''}</div>`}
