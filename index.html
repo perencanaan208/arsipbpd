@@ -153,6 +153,19 @@ else if(!window.__b2){var x=document.createElement('pre');x.style.cssText='posit
 .dsurat{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}.dsurat>*{display:flex;align-items:center;gap:14px;margin:0;color:var(--sea);min-width:0}.dsurat>a{cursor:pointer}.dsurat>a:hover{border-color:var(--aqua)}
 .dsurat svg{width:34px;height:34px;flex:none}.dsurat small,.dsurat b{display:block}.dsurat small{color:var(--mut)}.dsurat b{font-size:28px}
 </style>
+<style>
+#sbt{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;overflow:hidden;background:#04364fd9;cursor:pointer;animation:sbIn .3s ease both;transition:opacity .4s}#sbt.usai{opacity:0}
+#sbt .sk{position:relative;width:min(400px,100%);text-align:center;background:#fff;color:#04364f;border-radius:24px;padding:28px 24px 20px;box-shadow:0 24px 60px #0007;animation:sbPop .6s cubic-bezier(.2,1.5,.4,1) both}
+#sbt .sc{width:84px;height:84px;margin:0 auto 12px}#sbt .sc svg{width:100%;height:100%;fill:none;stroke:#0b86a8;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+#sbt circle{stroke-dasharray:145;stroke-dashoffset:145;animation:sbGaris .7s .15s ease forwards}#sbt .sc path{stroke-dasharray:36;stroke-dashoffset:36;animation:sbGaris .4s .75s ease forwards}
+#sbt .sp{display:flex;align-items:center;justify-content:center;gap:8px;color:#0b6f96;font-weight:700;font-size:18px}
+#sbt b{display:block;font-size:32px;line-height:1.2;margin:4px 0 8px;overflow-wrap:anywhere}#sbt p{margin:0 0 12px;color:#3d6a80}#sbt small{color:#6b8a9a;font-weight:600}
+#sbt .sb{height:5px;border-radius:9px;background:#0b5e8622;margin-top:14px;overflow:hidden}#sbt .sb u{display:block;height:100%;background:linear-gradient(90deg,#18b4d4,#0b5e86);animation:sbSisa 3.2s linear forwards}
+#sbt.keluar .sc svg{stroke:#e07a3f}#sbt.keluar .sb u{background:#e07a3f}
+#sbt>i{position:absolute;top:-20px;width:9px;height:14px;border-radius:3px;animation:sbJatuh linear both}
+@keyframes sbIn{from{opacity:0}}@keyframes sbPop{from{opacity:0;transform:scale(.7) translateY(30px)}}@keyframes sbGaris{to{stroke-dashoffset:0}}@keyframes sbSisa{from{width:100%}to{width:0}}
+@keyframes sbJatuh{to{transform:translateY(105vh) rotate(600deg)}}
+</style>
 </head><body>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 <div id="ld"></div>
@@ -486,6 +499,12 @@ const pwIn=(id,label,ac)=>`<div><label>${label}</label><div class="pw"><input ty
 const store={get(){try{return localStorage.getItem('earsip_tok')||''}catch(e){return ''}},set(v){try{v?localStorage.setItem('earsip_tok',v):localStorage.removeItem('earsip_tok')}catch(e){}}};
 function setUser(u,tok){if(!u){try{localStorage.removeItem('earsip_snap')}catch(e){}}USER=u;TOKEN=u?(tok||''):'';store.set(TOKEN);try{u?localStorage.setItem('earsip_usr',JSON.stringify(u)):localStorage.removeItem('earsip_usr')}catch(e){}buildSide();const a=document.getElementById('m_'+page);if(a)a.classList.add('on')}
 const lgKepala=(judul,ket)=>{const g=greet();return`<div class="lgh"><img src="/icons/icon-192.png" alt="" width="64" height="64"><div class="lgs">${ic(g[1])}<span>${g[0]}</span></div><b>${judul}</b><small>${ket}</small></div>`};
+// Layar sambutan setelah login / logout: tertutup sendiri, bisa juga diklik
+function sambut(sapa,nama,pesan,keluar){let o=$('#sbt');if(o)o.remove();clearTimeout(sambut.t);o=document.createElement('div');o.id='sbt';o.className=keluar?'keluar':'';o.setAttribute('role','status');
+ const warna=['#18b4d4','#f6c453','#ff8a65','#7ed6a5','#ffffff'];
+ o.innerHTML=Array.from({length:keluar?18:40},(_,i)=>`<i style="left:${Math.random()*100}%;background:${warna[i%5]};animation-delay:${(Math.random()*.9).toFixed(2)}s;animation-duration:${(1.8+Math.random()*1.4).toFixed(2)}s"></i>`).join('')+
+ `<div class="sk"><div class="sc"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="23"/><path d="M15 27l8 8 15-17"/></svg></div><div class="sp">${ic(greet()[1])} ${esc(sapa)}</div><b>${esc(nama)}</b><p>${esc(pesan)}</p><small>E-ARSIP BPD Desa ${esc(SET.desa)}</small><div class="sb"><u></u></div></div>`;
+ const tutup=()=>{o.classList.add('usai');setTimeout(()=>o.remove(),400)};o.onclick=tutup;document.body.append(o);sambut.t=setTimeout(tutup,3200)}
 function openLogout(){$('#lg .box').innerHTML=lgKepala('Sampai jumpa, '+esc(USER.u)+'!','Terima kasih sudah merawat arsip BPD hari ini.')+`<p class="lgt">Anda yakin ingin keluar dari aplikasi?</p><div class="lga"><button class="btn alt" id="lo_n" onclick="$('#lg').classList.remove('show')">Tetap di sini</button><button class="btn red" onclick="$('#lg').classList.remove('show');doLogout()">${ic('logout')} Ya, Logout</button></div>`;$('#lg').classList.add('show');setTimeout(()=>$('#lo_n').focus(),50)}
 function authClick(){closeSheet();USER?openLogout():openLogin()}
 const ACK='earsip_accts';
@@ -512,13 +531,13 @@ async function doLogin(){const u=$('#lg_u').value.trim(),p=$('#lg_p').value;$('#
  const dev=selAcc&&selAcc.u==u?selAcc:null;
  $('#lg_b').disabled=true;busy(1);
  try{const r=dev?await gs('loginDevice',u,dev.rt):await gs('login',u,p);
-  setUser(r.user,r.token);gs('getSettings',r.token).then(s=>{SET=s}).catch(()=>{});if(!r.user.mc)gs('getAll',r.token).then(d=>{if(TOKEN!==r.token)return;cache=Object.assign(d,cache);redraw()}).catch(()=>{});$('#lg').classList.remove('show');toast(greet()[0]+', <b>'+esc(r.user.u)+'</b>! Login berhasil, selamat bekerja.');nav(r.user.mc?'set':page);}
+  setUser(r.user,r.token);gs('getSettings',r.token).then(s=>{SET=s}).catch(()=>{});if(!r.user.mc)gs('getAll',r.token).then(d=>{if(TOKEN!==r.token)return;cache=Object.assign(d,cache);redraw()}).catch(()=>{});$('#lg').classList.remove('show');sambut(greet()[0]+',',r.user.u,'Login berhasil. Selamat bekerja, semoga setiap arsip tertata rapi dan bermanfaat.');nav(r.user.mc?'set':page);}
  catch(e){const m=(e&&e.message)||'Login gagal';$('#lg_e').textContent=m;if(dev){setAccts(accts().filter(x=>x.u!=dev.u));selAcc=null;$('#lg_p').value=''}}
  finally{const b=$('#lg_b');if(b)b.disabled=false;busy(0)}}
 async function saveDev(u){const r=await call('rememberDevice');setAccts(accts().filter(a=>a.u!=u).concat([{u:u,rt:r.rt,t:Date.now()}]));
  if(!accts().some(a=>a.u==u&&a.rt==r.rt)){gs('forgetDevice',r.rt).catch(()=>{});toast('Browser Anda memblokir penyimpanan data situs, jadi akun tidak bisa disimpan di perangkat ini. Aktifkan cookie/penyimpanan situs untuk aplikasi ini lalu coba lagi.',1,9000);return false}
  toast('Akun disimpan di perangkat ini &#10004;');return true}
-async function doLogout(){const nama=esc(USER?USER.u:'');try{await gs('logout',TOKEN)}catch(e){}setUser(null,'');cache={};srTutup();try{localStorage.removeItem('earsip_surat')}catch(e){}NIK_BUKA=false;SET.skFile='';if(typeof closeForm=='function')closeForm();toast('Anda telah logout. Sampai jumpa, <b>'+nama+'</b>!');nav('dash')}
+async function doLogout(){const nama=USER?USER.u:'';try{await gs('logout',TOKEN)}catch(e){}setUser(null,'');cache={};srTutup();try{localStorage.removeItem('earsip_surat')}catch(e){}NIK_BUKA=false;SET.skFile='';if(typeof closeForm=='function')closeForm();sambut('Sampai jumpa,',nama,'Anda sudah logout dengan aman. Terima kasih atas pengabdiannya hari ini.',true);nav('dash')}
 function askPw(title,cb){$('#lg .box').innerHTML=`<h3 style="margin:0 0 12px;color:var(--sea)">${ic('edit')} ${title}</h3>${pwIn('ip_p','Password baru (min. 8 karakter)','new-password')}<div id="lg_e" class="lgerr"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn alt" onclick="$('#lg').classList.remove('show')">Batal</button><button class="btn" id="lg_b">Simpan</button></div>`;
  const go=async()=>{const v=$('#ip_p').value;if(v.length<8)return $('#lg_e').textContent='Password minimal 8 karakter';$('#lg_b').disabled=true;try{await cb(v);$('#lg').classList.remove('show')}catch(e){$('#lg_e').textContent=(e&&e.message)||'Gagal';$('#lg_b').disabled=false}};
  $('#lg_b').onclick=go;$('#ip_p').addEventListener('keydown',e=>{if(e.key=='Enter')go()});$('#lg').classList.add('show');setTimeout(()=>$('#ip_p').focus(),50)}
