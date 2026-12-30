@@ -572,7 +572,7 @@ init();
 </script><style>
 #sr{display:none;position:fixed;inset:0;z-index:45;background:var(--bg);flex-direction:column}#sr.show{display:flex}
 #sr .hd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--deep);color:#fff;padding:10px 14px}#sr .hd b{margin-right:auto}
-#sr .isi{flex:1;display:grid;grid-template-columns:minmax(300px,420px) 1fr;min-height:0}
+#sr .isi{flex:1;display:grid;grid-template-columns:minmax(300px,420px) minmax(0,840px);grid-template-rows:minmax(0,1fr);justify-content:center;gap:8px;background:#8a9aa3;min-height:0}
 #sr .frm{overflow:auto;padding:14px;background:var(--card)}#sr .frm label{display:block;margin-top:10px}#sr .frm input,#sr .frm select,#sr .frm textarea{width:100%}
 #sr .pra{overflow:auto;padding:14px;background:#8a9aa3}#sr .kertas{margin:0 auto;overflow:hidden;box-shadow:0 6px 24px #0006;background:#fff}#sr iframe{border:0;display:block;transform-origin:0 0;background:#fff}
 @media(max-width:800px){#sr{overflow:auto}#sr .isi{display:block;flex:none}#sr .frm,#sr .pra{overflow:visible}}
