@@ -611,8 +611,8 @@ const SR_JENIS={
 const SR_F=[['nomor','Nomor Surat'],['tgl','Tanggal Surat','date'],['sifat','Sifat'],['lamp','Lampiran'],['perihal','Perihal'],['kepada','Kepada Yth. (satu baris satu penerima)','area'],['di','Di'],['pembuka','Paragraf pembuka','area'],['tglAcara','Tanggal Acara','date'],['pukul','Pukul'],['tempat','Tempat'],['acara','Acara','area'],['penutup','Penutup','area'],['jabatan','Jabatan penanda tangan'],['nama','Nama penanda tangan'],['tembusan','Tembusan (opsional, satu baris satu)','area']];
 let SR={},SR_T=0;
 const srTgl=(t,hari)=>t?new Date(t+'T00:00:00').toLocaleDateString('id-ID',Object.assign({day:'numeric',month:'long',year:'numeric'},hari?{weekday:'long'}:{})):'..........';
-function srNomor(){const t=today(),n=(cache.surat_keluar||[]).filter(r=>String(r.tglAgenda).startsWith(t.slice(0,4))).length+1;return String(n).padStart(2,'0')+'/BPD-BLHRJO/'+['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'][+t.slice(5,7)-1]+'/'+t.slice(0,4)}
-function srBaru(j){return Object.assign({jenis:j,nomor:srNomor(),tgl:today(),lamp:'-',di:SET.desa,tglAcara:'',pukul:'09.00 WIB - Selesai',tempat:'Balai Desa '+SET.desa,penutup:'Demikian surat undangan ini disampaikan, atas kehadirannya kami ucapkan terima kasih.',jabatan:'Ketua BPD '+SET.desa,nama:SET.namaKetua||'',tembusan:'',kertas:'210x330'},SR_JENIS[j][1])}
+function srNomor(){const t=today(),n=Math.max(0,...(cache.surat_keluar||[]).filter(r=>String(r.tglAgenda).startsWith(t.slice(0,4))).map(r=>parseInt(r.nomor,10)||0))+1; /* satu urutan untuk semua jenis surat */return String(n).padStart(2,'0')+'/BPD-BLHRJO/'+['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'][+t.slice(5,7)-1]+'/'+t.slice(0,4)}
+function srBaru(j){return Object.assign({jenis:j,nomor:srNomor(),tgl:today(),lamp:'-',di:SET.desa,tglAcara:'',pukul:'09.00 WIB - Selesai',tempat:'Balai Desa '+SET.desa,penutup:'Demikian surat undangan ini disampaikan, atas kehadirannya kami ucapkan terima kasih.',jabatan:'Ketua BPD '+SET.desa,nama:SET.namaKetua||'',tembusan:'',kertas:'210x297'},SR_JENIS[j][1])}
 function srIsi(){const d=SR,baris=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean),li=t=>{const L=baris(t);return L.length>1?'<ol>'+L.map(x=>`<li>${esc(x)}</li>`).join('')+'</ol>':`<div style="padding-left:6mm">${esc(L[0]||'..........')}</div>`};
  const tr=(a,b,tebal)=>`<tr><td class="l">${a}</td><td class="t">:</td><td>${tebal?'<b>'+esc(b)+'</b>':esc(b)}</td></tr>`;
  return`<div class="kop"><b>BADAN PERMUSYAWARATAN DESA<br>DESA ${esc(String(SET.desa).toUpperCase())}<br>KECAMATAN ${esc(String(SET.kecamatan).toUpperCase())} KABUPATEN ${esc(String(SET.kabupaten).toUpperCase())}</b>${SET.alamat?`<small>${esc(SET.alamat)}${SET.kodePos?' Kode Pos '+esc(SET.kodePos):''}</small>`:''}</div>
@@ -636,10 +636,12 @@ function srMuat(){const f=$('#sr_f');f.onload=srGambar;f.srcdoc=srHtml()}
 function srSimpanDraf(){try{localStorage.setItem('earsip_surat',JSON.stringify(SR))}catch(e){}}
 function srUbah(k,v){SR[k]=v;srSimpanDraf();if(k=='kertas')return srMuat();clearTimeout(SR_T);SR_T=setTimeout(srGambar,150)}
 function srForm(){$('#sr .frm').innerHTML=`<label>Jenis surat</label><select onchange="srGanti(this.value)">${Object.keys(SR_JENIS).map(j=>`<option value="${j}"${j==SR.jenis?' selected':''}>${SR_JENIS[j][0]}</option>`).join('')}</select>
- <label>Ukuran kertas</label><select onchange="srUbah('kertas',this.value)">${[['210x330','F4 / Folio'],['210x297','A4']].map(([v,n])=>`<option value="${v}"${v==SR.kertas?' selected':''}>${n}</option>`).join('')}</select>
+ <label>Ukuran kertas</label><select onchange="srUbah('kertas',this.value)">${[['210x297','A4'],['210x330','F4 / Folio']].map(([v,n])=>`<option value="${v}"${v==SR.kertas?' selected':''}>${n}</option>`).join('')}</select>
  ${SR_F.map(([k,l,t])=>`<label>${l}</label>${t=='area'?`<textarea rows="3" oninput="srUbah('${k}',this.value)">${esc(SR[k])}</textarea>`:`<input type="${t||'text'}" value="${esc(SR[k])}" oninput="srUbah('${k}',this.value)">`}`).join('')}`}
 function srGanti(j){const lama=SR;SR=srBaru(j);['nomor','tgl','tglAcara','pukul','tempat','kertas','nama','jabatan'].forEach(k=>SR[k]=lama[k]);srSimpanDraf();srForm();srGambar()}
-function srBuka(){if(!USER)return toast('Login diperlukan',1);let d=null;try{d=JSON.parse(localStorage.getItem('earsip_surat')||'null')}catch(e){}SR=d&&SR_JENIS[d.jenis]?d:srBaru('pemdes');$('#sr').classList.add('show');srForm();srMuat()}
+function srBuka(){if(!USER)return toast('Login diperlukan',1);let d=null;try{d=JSON.parse(localStorage.getItem('earsip_surat')||'null')}catch(e){}SR=d&&SR_JENIS[d.jenis]?d:srBaru('pemdes');SR.kertas='210x297';
+ if((cache.surat_keluar||[]).some(r=>String(r.nomor).trim()==String(SR.nomor).trim()))SR.nomor=srNomor(); /* nomor sudah terpakai: lanjut ke berikutnya */
+ $('#sr').classList.add('show');srForm();srMuat()}
 function srTutup(){$('#sr').classList.remove('show')}
 function srKosongkan(){mConfirm('Kosongkan isian dan mulai surat baru?',()=>{SR=srBaru(SR.jenis);srSimpanDraf();srForm();srMuat()},'Surat Baru',{cls:''})}
 function srCetak(){clearTimeout(SR_T);srGambar();const w=$('#sr_f').contentWindow;w.focus();w.print()}
